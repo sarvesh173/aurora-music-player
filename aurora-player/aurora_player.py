@@ -98,17 +98,19 @@ try:
 except ImportError:
     HAS_MUTAGEN = False
 
-try:
-    from mpris_server.server import Server
-    from mpris_server.adapters import MprisAdapter
-    from mpris_server.base import PlayState, Track
-    HAS_MPRIS = True
-except ImportError:
-    HAS_MPRIS = False; PlayState = None; Track = None
+HAS_MPRIS = False; PlayState = None; Track = None
+if sys.platform == "linux":  # MPRIS/D-Bus is Linux-only; Win/macOS use Qt media keys
+    try:
+        from mpris_server.server import Server
+        from mpris_server.adapters import MprisAdapter
+        from mpris_server.base import PlayState, Track
+        HAS_MPRIS = True
+    except ImportError:
+        pass
 
 # ===== Constants =====
 APP_NAME = "Aurora Music Player"
-APP_VERSION = "21.0.0"  # v21: Massive UI update + bug fixes (better icons, monstercat smoothing, About, theme polish)
+APP_VERSION = "21.1.0"  # v21.1: cross-platform (Linux/Windows/macOS + mobile scaffold), MCP server, multimodal agent
 APP_DBUS = "aurora"
 
 # v19.2: MUSIC_FOLDER is now a *function* that reads the user-configured path
@@ -213,7 +215,28 @@ INNERTUBE_CLIENTS = [
     ("web",       "2.20260206.01.00","Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36", "1"),
     ("web_remix", "1.20250506.00.00","Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36", "67"),
 ]
-CONFIG_DIR = Path.home() / ".aurora-player"
+def _config_dir():
+    """Platform config dir; AURORA_CONFIG_DIR overrides (portable/tests).
+    Existing Linux installs keep ~/.aurora-player (no data loss)."""
+    if os.environ.get("AURORA_CONFIG_DIR"):
+        return Path(os.environ["AURORA_CONFIG_DIR"]).expanduser()
+    legacy = Path.home() / ".aurora-player"
+    if sys.platform.startswith("linux") and legacy.exists():
+        return legacy
+    try:
+        from platformdirs import user_config_dir
+        return Path(user_config_dir("AuroraMusic", "Aurora"))
+    except Exception:
+        pass
+    if sys.platform == "win32":
+        return Path(os.environ.get("APPDATA") or Path.home() / "AppData" / "Roaming") / "AuroraMusic"
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / "AuroraMusic"
+    if sys.platform.startswith("linux"):
+        return Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "aurora-music"
+    return legacy
+
+CONFIG_DIR = _config_dir()
 CONFIG_DIR.mkdir(parents=True, exist_ok=True)
 CONFIG_FILE = CONFIG_DIR / "settings.json"
 PID_FILE = CONFIG_DIR / "pid.lock"
@@ -1885,16 +1908,26 @@ def fmt_time(s):
     s=max(0,int(s)); h=s//3600; m=(s%3600)//60; sec=s%60
     return f"{h}:{m:02d}:{sec:02d}" if h else f"{m}:{sec:02d}"
 
+_CFG_CACHE = {"mtime": None, "data": None}
 def load_cfg():
+    # Optimization: MUSIC_FOLDER() calls this often; cache by mtime so
+    # hot paths don't re-read/re-parse JSON from disk every time.
+    try: mtime = CONFIG_FILE.stat().st_mtime
+    except OSError: mtime = None
+    if _CFG_CACHE["data"] is not None and _CFG_CACHE["mtime"] == mtime:
+        return dict(_CFG_CACHE["data"])
     d={"vol":70,"repeat":"off","shuffle":False,"sort":"date","last":-1,"w":1100,"h":750,
        "theme_hue":DEFAULT_HUE,"show_viz":True}  # v15
     if CONFIG_FILE.exists():
         try: d.update(json.loads(CONFIG_FILE.read_text()))
         except: pass
+    _CFG_CACHE.update(mtime=mtime, data=dict(d))
     return d
 
 def save_cfg(c):
-    try: CONFIG_FILE.write_text(json.dumps(c,indent=2))
+    try:
+        CONFIG_FILE.write_text(json.dumps(c,indent=2))
+        _CFG_CACHE.update(mtime=CONFIG_FILE.stat().st_mtime, data=dict(c))
     except: pass
 
 def load_pl():
@@ -2421,12 +2454,16 @@ class Downloader(QThread):
         """v16.5: best-effort cancel — sets a flag the run() loop checks."""
         self._cancel = True
     def _find_ytdlp(self):
-        """Locate yt-dlp executable. Tries PATH, then ~/.local/bin/yt-dlp."""
+        """Locate yt-dlp on Linux/macOS/Windows (.exe + pip Scripts dir)."""
         from shutil import which
-        p = which("yt-dlp")
-        if p: return p
-        p2 = Path.home() / ".local" / "bin" / "yt-dlp"
-        if p2.exists() and os.access(p2, os.X_OK): return str(p2)
+        for name in ("yt-dlp.exe", "yt-dlp") if sys.platform == "win32" else ("yt-dlp",):
+            if p := which(name):
+                return p
+            for d in (Path.home() / ".local" / "bin",
+                      Path.home() / "AppData" / "Roaming" / "Python" / "Scripts"):
+                p2 = d / name
+                if p2.exists():
+                    return str(p2)
         return None
     def _find_ffmpeg(self):
         from shutil import which
@@ -4851,7 +4888,9 @@ class Win(QMainWindow):
             f"📁  Configurable music folder\n\n"
             f"Library: {MUSIC_FOLDER()} (auto-scan, F5 to refresh)\n"
             f"Tech: Python + PySide6 + Qt Multimedia + yt-dlp + ffmpeg\n"
-            f"Agent-controllable via playerctl or aurora-player CLI.",
+            f"🖥  Linux / Windows / macOS + Android/iOS scaffold\n"
+            f"🤖  MCP server (17 tools) + multi-modality agent\n"
+            f"Agent-controllable via MCP, playerctl (Linux) or aurora-player CLI.",
             IC_MUSIC)
         # v21: Links row in About card
         links_row = QHBoxLayout(); links_row.setSpacing(8)
@@ -5101,7 +5140,8 @@ class Win(QMainWindow):
         t1 = QLabel("Welcome to Aurora Music"); t1.setStyleSheet(f"font-size:24px; font-weight:700; color:{M3['on_surface']};")
         t1.setAlignment(Qt.AlignCenter); s1l.addWidget(t1)
         d1 = QLabel("Full songs. No ads. Yours.\n\nAurora downloads complete tracks (no 30-second caps), "
-                    "respects your privacy, and runs fully offline once you've got your library.")
+                    "respects your privacy, and runs fully offline once you've got your library.\n"
+                    "Now cross-platform: Linux, Windows, macOS, with Android/iOS on the way.")
         d1.setWordWrap(True); d1.setAlignment(Qt.AlignCenter)
         d1.setStyleSheet(f"font-size:13px; color:{M3['on_surface_variant']};")
         s1l.addWidget(d1); s1l.addStretch()
@@ -5810,6 +5850,8 @@ class Win(QMainWindow):
                 # v17.0: Equalizer + repeat/skip stats
                 "equalizer": self._get_equalizer_status() if hasattr(self, "_get_equalizer_status") else {},
                 "repeat_stats": self._get_repeat_stats_status() if hasattr(self, "_get_repeat_stats_status") else {},
+                "visualizer": load_viz_config(),
+                "platform": sys.platform,
                 "updated":datetime.now().isoformat()},indent=2))
         except Exception as e: print(f"[Aurora] status write: {e}", flush=True)
     def prev(self):
@@ -6265,6 +6307,11 @@ class Win(QMainWindow):
                     elif args[0]=="--next": self._on_remote_cmd("next","")
                     elif args[0] in ("--prev","--previous"): self._on_remote_cmd("prev","")
                     elif args[0]=="--stop": self._on_remote_cmd("stop","")
+                    elif args[0]=="--volume" and len(args)>=2:
+                        # MCP/CLI use 0-100; remote_cmd volume expects 0.0-1.0
+                        self._on_remote_cmd("volume", str(max(0,min(100,int(float(args[1]))))/100))
+                    elif args[0]=="--seek" and len(args)>=2:
+                        self._on_remote_cmd("seek", str(int(float(args[1])*1000)))
                     # v15: queue / playlist / theme over IPC
                     elif args[0]=="--queue-file" and len(args)>=2: self._on_remote_cmd("queue-file",args[1])
                     elif args[0]=="--queue-next-file" and len(args)>=2: self._on_remote_cmd("queue-next-file",args[1])
@@ -6418,7 +6465,16 @@ class Win(QMainWindow):
 def is_running():
     if PID_FILE.exists():
         try:
-            old=int(PID_FILE.read_text().strip()); os.kill(old,0)
+            old=int(PID_FILE.read_text().strip())
+            if sys.platform == "win32":
+                # os.kill(pid, 0) is not a safe liveness probe on Windows.
+                import ctypes
+                handle = ctypes.windll.kernel32.OpenProcess(0x1000, False, old)
+                if not handle:
+                    PID_FILE.unlink(missing_ok=True); return False
+                ctypes.windll.kernel32.CloseHandle(handle)
+                return True
+            os.kill(old,0)
             # Verify the PID actually belongs to Aurora (PID reuse guard).
             # Without this, if Aurora crashed and the PID was reused by some
             # other process, send_cmd() would silently no-op and the agent's

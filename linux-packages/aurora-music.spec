@@ -1,9 +1,9 @@
 Name:       aurora-music
-Version:    17.5.0
+Version:    21.1.0
 Release:    1%{?dist}
 Summary:    Lightweight Material 3 music player with browse, equalizer, visualizer
 License:    MIT
-URL:        https://github.com/aurora/aurora-music
+URL:        https://github.com/sarvesh173/aurora-music-player
 Source0:    aurora_player.py
 BuildArch:  noarch
 Requires:   python3-pyside6-qtwidgets
@@ -37,5 +37,5 @@ chmod +x %{buildroot}/usr/bin/aurora-music
 /usr/bin/aurora-music
 
 %changelog
-* Mon Jul 07 2026 Aurora Project - 17.5.0-1
+* Mon Jul 07 2026 Aurora Project - 21.1.0-1
 - v17.5: Real-time audio sync (QAudioBufferOutput), A-B loop, button animations

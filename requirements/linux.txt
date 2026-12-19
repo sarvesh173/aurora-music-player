@@ -1,0 +1,2 @@
+-r base.txt
+mpris_server>=0.1.0  # Linux MPRIS/D-Bus only
