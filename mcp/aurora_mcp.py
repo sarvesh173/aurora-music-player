@@ -90,7 +90,14 @@ def call_tool(name: str, args: dict | None = None) -> dict:
         except Exception as e:
             return {"ok": False, "error": f"online search failed: {e}"}
     if name == "download_track":
-        return send_command(["--browse-download", str(args["track_id"])], paths)
+        tid = str(args.get("track_id", "")).strip()
+        if not tid.isdigit():
+            return {"ok": False, "error": "track_id must be a numeric iTunes track id"}
+        result = send_command(["--browse-download", tid], paths)
+        if result.get("ok"):
+            result |= {"queued": True, "track_id": tid,
+                       "note": "Queued in desktop app; completion is async, check library/status."}
+        return result
     if name == "visualizer_state":
         status = read_status(paths)
         return {"ok": True, "visualizer": status.get("visualizer", {}),

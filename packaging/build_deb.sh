@@ -77,33 +77,16 @@ Description: Lightweight Material 3 music player
  keys, system tray, agent-friendly CLI (queue/playlist/theme),
  playback via QtMultimedia. v17.5 adds Browse: online iTunes
  search with infinite scroll, auto-suggestions, FULL-TRACK downloads
- (yt-dlp + ffmpeg), and multi-strategy YouTube bot-protection bypass
- (cookies-from-browser, cookies.txt, client-rotation, Invidious,
- SAPISIDHASH Innertube, plain yt-dlp) to ~/Downloads/.
+ (yt-dlp + ffmpeg), and optional user-configured yt-dlp download (browser cookies opt-in only, off by default) to ~/Downloads/.
 EOF
 
-# ---- postinst: optional MPRIS support via pip (never fatal) ----
+# ---- postinst: no root pip installs (security P0) ----
 cat > "$PKG/DEBIAN/postinst" <<'EOF'
 #!/bin/sh
 set -e
-# Optional: MPRIS media-key support (package not in Debian repos)
-if command -v pip3 >/dev/null 2>&1; then
-  pip3 install --quiet --break-system-packages mpris_server >/dev/null 2>&1 || \
-    echo "aurora-music: MPRIS support skipped (pip install mpris_server failed — app still works)"
-fi
-# v17.5: yt-dlp is REQUIRED for Browse full-track downloads (ffmpeg is a
-# hard Recommends in the control file). Install yt-dlp via pip if not present.
-# v17.5 adds multi-strategy bot-bypass (cookies-from-browser, cookies.txt,
-# client-rotation, Invidious, SAPISIDHASH Innertube, plain yt-dlp).
-if ! command -v yt-dlp >/dev/null 2>&1; then
-  if command -v pip3 >/dev/null 2>&1; then
-    pip3 install --quiet --break-system-packages yt-dlp >/dev/null 2>&1 || \
-      echo "aurora-music: yt-dlp install skipped — Browse downloads will not work until you run: pip3 install --break-system-packages yt-dlp"
-  fi
-fi
-# refresh icon/desktop caches if tools exist
 command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database -q || true
 command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -q /usr/share/icons/hicolor || true
+echo "aurora-music: optional MPRIS/yt-dlp are NOT installed as root; install via apt/pipx as your user if needed."
 exit 0
 EOF
 chmod 755 "$PKG/DEBIAN/postinst"

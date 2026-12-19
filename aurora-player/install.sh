@@ -7,7 +7,7 @@ WRAP="$HOME/.local/bin/aurora-player"
 DESK="$HOME/.local/share/applications/aurora-player.desktop"
 
 # v19.1 version (kept in sync with APP_VERSION in aurora_player.py)
-AURORA_VERSION="19.1.0"
+AURORA_VERSION="21.1.0"
 
 echo "[Aurora] Installing v${AURORA_VERSION}..."
 

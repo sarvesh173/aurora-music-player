@@ -129,7 +129,7 @@ aurora-player --toggle
 
 ```bash
 # Download the release package, then:
-sudo apt install ./packages/aurora-music_21.0.0_all.deb
+sudo apt install ./packages/aurora-music_21.1.0_all.deb
 aurora-music          # or find "Aurora Music" in your app menu
 ```
 
@@ -141,14 +141,14 @@ aurora-music          # or find "Aurora Music" in your app menu
 
 ```bash
 # 1. Unzip the release
-unzip aurora-music-21.0.0-source.zip -d ~/aurora-music
+unzip aurora-music-21.1.0-source.zip -d ~/aurora-music
 cd ~/aurora-music/aurora-player
 
 # 2. Install dependencies (uses --break-system-packages on PEP 668 systems)
 bash install.sh
 
 # 3. Run
-aurora-player --version   # → Aurora Music Player v21.0.0
+aurora-player --version   # → Aurora Music Player v21.1.0
 aurora-player             # launches the GUI
 ```
 
@@ -354,7 +354,7 @@ Aurora is designed to be **driven by AI agents** (Claude Code, Codex, Hermes, et
 ## 📁 Project Structure
 
 ```
-aurora-music-21.0.0/
+aurora-music-21.1.0/
 ├── aurora-player/
 │   ├── aurora_player.py        # Main application (~6,500 lines, single file)
 │   ├── install.sh              # User-space installer (~/.local/)
@@ -376,7 +376,7 @@ aurora-music-21.0.0/
 │   ├── aurora-music.spec       # Fedora/RPM spec
 │   └── com.aurora.Music.json   # Flatpak manifest
 ├── packages/
-│   └── aurora-music_21.0.0_all.deb   # Pre-built .deb
+│   └── aurora-music_21.1.0_all.deb   # Pre-built .deb
 ├── README.md                   # This file
 ├── INSTALL.md                  # Installation guide
 └── screenshots/                # UI screenshots (see below)
@@ -397,7 +397,7 @@ aurora-music-21.0.0/
 ### Debian / Ubuntu / Kali (.deb)
 ```bash
 bash packaging/build_deb.sh
-# Output: packages/aurora-music_21.0.0_all.deb
+# Output: packages/aurora-music_21.1.0_all.deb
 ```
 
 ### AppImage (portable)
@@ -473,7 +473,7 @@ rpmbuild -ba linux-packages/aurora-music.spec
 
 | Version | Highlights |
 |---------|------------|
-| **v21.0.0** | **Massive UI Overhaul & Smoothing:** Monstercat visualizer smoothing, refined vector SVG icon system, eliminated button scaling jitter/layout drift, refreshed About dialog, and deep M3 theme polish. |
+| **v21.1.0** | **Massive UI Overhaul & Smoothing:** Monstercat visualizer smoothing, refined vector SVG icon system, eliminated button scaling jitter/layout drift, refreshed About dialog, and deep M3 theme polish. |
 | **v20.0** | **IPC & Daemon Architecture:** Unix socket IPC + DBus integration for background control and instant CLI marshalling. |
 | **v19.2** | **Dynamic Library:** User-configurable music directory (`MUSIC_FOLDER`), faster library indexing and tag parsing. |
 | **v18.0** | **Low-Spec Optimization:** Celeron N4020 / 4GB RAM CPU-tuning, reduced audio decode memory footprint. |
