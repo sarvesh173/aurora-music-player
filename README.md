@@ -1,22 +1,30 @@
 <p align="center">
-  <h1 align="center">Aurora Music Player v21.0.0</h1>
+  <h1 align="center">Aurora Music Player v21.1.0</h1>
   <p align="center">
-    <strong>The Native, Low-Latency Linux Audio Engine for Humans and Autonomous AI Agents.</strong><br>
+    <strong>The Native, Low-Latency Cross-Platform Audio Engine for Humans and Autonomous AI Agents.</strong><br>
     Zero Electron. Zero Bloat. Hardware-Accelerated Qt6 & Pure Python.
   </p>
   <p align="center">
-    <a href="https://github.com/sarvesh173/aurora-music-player/releases"><img src="https://img.shields.io/badge/Release-v21.0.0-5E6AD2?style=for-the-badge&logo=github" alt="Release"></a>
+    <a href="https://github.com/sarvesh173/aurora-music-player/releases"><img src="https://img.shields.io/badge/Release-v21.1.0-5E6AD2?style=for-the-badge&logo=github" alt="Release"></a>
     <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.9+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python"></a>
     <a href="https://www.qt.io/"><img src="https://img.shields.io/badge/UI-Qt6%20%2F%20PySide6-41CD52?style=for-the-badge&logo=qt&logoColor=white" alt="Qt6"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-10B981?style=for-the-badge" alt="License"></a>
     <img src="https://img.shields.io/badge/RAM-~120MB%20(Celeron%20Tested)-blueviolet?style=for-the-badge" alt="RAM">
-    <a href="AGENT.md"><img src="https://img.shields.io/badge/Agent_Ready-JSON_IPC-orange?style=for-the-badge&logo=probot" alt="Agent Ready"></a>
+    <a href="AGENT.md"><img src="https://img.shields.io/badge/Agent_Ready-MCP_%2B_JSON_IPC-orange?style=for-the-badge&logo=probot" alt="Agent Ready"></a>
   </p>
 </p>
 
 <p align="center">
   <img src="screenshots/02_library_animated_buttons.png" alt="Aurora Music Player v21 Overview" width="900" style="border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.1);">
 </p>
+
+---
+
+## 🌍 Cross-platform (v21.1)
+
+- **Desktop:** Linux (any distro — deb/RPM/Arch/AppImage/Flatpak), Windows, macOS — see [CROSS_PLATFORM.md](CROSS_PLATFORM.md)
+- **Mobile:** Android + iOS scaffold (BeeWare/Toga, shared `aurora_core`)
+- **Agents:** MCP server with 17 tools (`mcp/aurora_mcp.py`) + multi-modality agent (text/voice, image, audio), backward-compatible JSON IPC/CLI
 
 ---
 
@@ -550,3 +558,6 @@ SOFTWARE.
 <p align="center">
   <strong>Built with ❤️ for Linux. No Electron. No bloat. Just music.</strong>
 </p>
+## Cross-platform, mobile & MCP (v21.1)
+Desktop Linux/Windows/macOS, Android/iOS mobile scaffold, MCP server and
+multi-modality agent: see [CROSS_PLATFORM.md](CROSS_PLATFORM.md).

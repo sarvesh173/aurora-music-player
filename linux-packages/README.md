@@ -17,8 +17,8 @@ This folder contains build scripts for all major Linux package formats.
 ### Debian/Kali/Ubuntu
 ```bash
 bash linux-packages/build-debian.sh
-# Output: packages/aurora-music_17.5.0_all.deb
-sudo apt install ./packages/aurora-music_17.5.0_all.deb
+# Output: packages/aurora-music_21.1.0_all.deb
+sudo apt install ./packages/aurora-music_21.1.0_all.deb
 ```
 
 ### AppImage (portable)

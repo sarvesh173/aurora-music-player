@@ -1,11 +1,11 @@
 # Aurora Music Player — Arch Linux PKGBUILD
 # Maintainer: Aurora Project
 pkgname=aurora-music
-pkgver=17.5.0
+pkgver=21.1.0
 pkgrel=1
 pkgdesc="Lightweight Material 3 music player with browse, equalizer, visualizer, agent CLI"
 arch=('any')
-url="https://github.com/aurora/aurora-music"
+url="https://github.com/sarvesh173/aurora-music-player"
 license=('MIT')
 depends=('python-pyside6' 'python-mutagen' 'python-numpy' 'ffmpeg' 'yt-dlp')
 optdepends=('python-mpris_server: MPRIS media-key support')

@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aurora-music"
+version = "21.1.0"
+description = "Aurora Music Player — desktop (Linux/Windows/macOS), mobile (Android/iOS), MCP agent"
+requires-python = ">=3.10"
+dependencies = ["platformdirs>=4.0", "mutagen>=1.47.0"]
+
+[project.optional-dependencies]
+desktop = ["PySide6>=6.5.0", "yt-dlp>=2024.0.0"]
+linux = ["mpris_server>=0.1.0"]
+dev = ["pyinstaller>=6.0", "briefcase>=0.3.19"]
+
+[tool.setuptools.packages.find]
+include = ["aurora_core*"]
+
+# ---- BeeWare Briefcase: one config -> Android, iOS, macOS, Windows, Linux
+[tool.briefcase]
+project_name = "Aurora Music"
+bundle = "com.aurora"
+version = "21.1.0"
+url = "https://github.com/sarvesh173/aurora-music-player"
+license = {file = "LICENSE"}
+
+[tool.briefcase.app.aurora-mobile]
+formal_name = "Aurora Music"
+description = "Aurora Music Player mobile"
+sources = ["mobile/src/aurora_mobile", "aurora_core"]
+requires = ["toga-core>=0.4.5", "platformdirs>=4.0", "mutagen>=1.47.0"]
+
+[tool.briefcase.app.aurora-mobile.android]
+requires = ["toga-android>=0.4.5"]
+[tool.briefcase.app.aurora-mobile.android.gradle]
+build_gradle_dependencies = []
+
+[tool.briefcase.app.aurora-mobile.iOS]
+requires = ["toga-iOS>=0.4.5"]
+
+[tool.briefcase.app.aurora-mobile.macOS]
+requires = ["toga-cocoa>=0.4.5"]
+
+[tool.briefcase.app.aurora-mobile.windows]
+requires = ["toga-winforms>=0.4.5"]
+
+[tool.briefcase.app.aurora-mobile.linux]
+requires = ["toga-gtk>=0.4.5"]
+system_requires = []

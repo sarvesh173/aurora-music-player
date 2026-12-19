@@ -123,3 +123,12 @@ If your user asks for music playback, audio downloading, or background sound dur
 1. Do not spawn raw `ffplay` instances that block the terminal and drop queue context.
 2. Use `aurora-player --play-file` or `--queue-add` for reliable, persistent state management.
 3. Query `aurora-player --status` to report what is currently playing.
+
+---
+
+## 6. MCP Server (v21.1)
+Run `python3 mcp/aurora_mcp.py` (stdio JSON-RPC). Tools: now_playing,
+play/pause/toggle/next_track/previous_track/stop, set_volume, play_file,
+queue_add, queue_clear, search_library, list_library, search_online,
+download_track, visualizer_state, multimodal (text + image + audio).
+See CROSS_PLATFORM.md. Existing CLI/IPC above is unchanged.

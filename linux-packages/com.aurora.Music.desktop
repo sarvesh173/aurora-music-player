@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Aurora Music
+GenericName=Music Player
+Exec=aurora-music
+Icon=com.aurora.Music
+Terminal=false
+Categories=AudioVideo;Audio;Player;
