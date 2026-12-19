@@ -1,41 +1,50 @@
 {
     "app-id": "com.aurora.Music",
     "runtime": "org.kde.Platform",
-    "runtime-version": "6.6",
+    "runtime-version": "6.8",
     "sdk": "org.kde.Sdk",
     "command": "aurora-music",
-    "modules": [
-        {
-            "name": "aurora-music",
-            "buildsystem": "simple",
-            "build-commands": [
-                "install -Dm755 aurora_player.py /app/bin/aurora_player.py",
-                "install -Dm644 icon-512.png /app/share/icons/hicolor/512x512/apps/com.aurora.Music.png",
-                "install -Dm644 com.aurora.Music.desktop /app/share/applications/com.aurora.Music.desktop",
-                "ln -sf /app/bin/aurora_player.py /app/bin/aurora-music"
-            ],
-            "sources": [
-                {
-                    "type": "file",
-                    "path": "../aurora-player/aurora_player.py"
-                },
-                {
-                    "type": "file",
-                    "path": "../aurora-player/icon-512.png"
-                },
-                {
-                    "type": "file",
-                    "path": "com.aurora.Music.desktop"
-                }
-            ]
-        }
-    ],
     "finish-args": [
+        "--share=ipc",
         "--share=network",
         "--socket=pulseaudio",
         "--socket=wayland",
         "--socket=fallback-x11",
-        "--filesystem=home",
-        "--talk-name=org.mpris.MediaPlayer2.aurora"
+        "--device=dri",
+        "--filesystem=xdg-music",
+        "--filesystem=xdg-download",
+        "--talk-name=org.mpris.MediaPlayer2.aurora",
+        "--own-name=org.mpris.MediaPlayer2.aurora*"
+    ],
+    "modules": [
+        {
+            "name": "python-deps",
+            "buildsystem": "simple",
+            "build-options": {
+                "build-args": ["--share=network"]
+            },
+            "build-commands": [
+                "pip3 install --prefix=/app 'PySide6>=6.8,<6.9' 'mutagen>=1.47.0' 'numpy>=1.24' 'platformdirs>=4.0' 'yt-dlp>=2024.0.0'"
+            ],
+            "_comment": "PySide6 + deps via pip at build time (network build-arg). NOT Flathub-ready: for Flathub, replace with flatpak-pip-generator pinned wheel sources + sha256. ffmpeg is not in the runtime; Browse download/conversion needs it and will fail honestly inside the sandbox until an ffmpeg module is added."
+        },
+        {
+            "name": "aurora-music",
+            "buildsystem": "simple",
+            "build-commands": [
+                "install -Dm644 aurora_player.py /app/bin/aurora_player.py",
+                "install -Dm644 icon-512.png /app/share/icons/hicolor/512x512/apps/com.aurora.Music.png",
+                "install -Dm644 com.aurora.Music.desktop /app/share/applications/com.aurora.Music.desktop",
+                "install -Dm644 com.aurora.Music.metainfo.xml /app/share/metainfo/com.aurora.Music.metainfo.xml",
+                "printf '#!/bin/sh\nexec python3 /app/bin/aurora_player.py \"$@\"\n' > /app/bin/aurora-music",
+                "chmod +x /app/bin/aurora-music"
+            ],
+            "sources": [
+                {"type": "file", "path": "../aurora-player/aurora_player.py"},
+                {"type": "file", "path": "../aurora-player/icon-512.png"},
+                {"type": "file", "path": "com.aurora.Music.desktop"},
+                {"type": "file", "path": "com.aurora.Music.metainfo.xml"}
+            ]
+        }
     ]
 }

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.aurora.Music</id>
+  <name>Aurora Music</name>
+  <summary>Lightweight Material 3 music player</summary>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="com.aurora"><name>sarvesh173</name></developer>
+  <url type="homepage">https://github.com/sarvesh173/aurora-music-player</url>
+  <launchable type="desktop-id">com.aurora.Music.desktop</launchable>
+  <releases>
+    <release version="21.1.0" date="2026-12-20"/>
+  </releases>
+</component>

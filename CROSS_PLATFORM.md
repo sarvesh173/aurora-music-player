@@ -1,4 +1,7 @@
-# Aurora Cross-Platform + MCP Upgrade (v21.1)
+# Aurora Cross-Platform + MCP Upgrade (v21.1.0)
+
+Version single source of truth: `pyproject.toml` = 21.1.0. Every manifest/
+spec below must match it (`tests/test_packaging.py` enforces).
 
 ## Architecture
 - `aurora-player/aurora_player.py` — existing PySide6 desktop GUI (unchanged UX).
@@ -29,19 +32,30 @@ python aurora-player/aurora_player.py
 pip install -r requirements/dev.txt
 pyinstaller packaging/aurora.spec --noconfirm   # dist/aurora-music/
 ```
-CI: `.github/workflows/build.yml` builds ubuntu + windows + macos and
-runs tests. Unsigned binaries will trigger SmartScreen/Gatekeeper
-warnings until code-signing certificates are added — that needs paid
-Apple/Microsoft developer accounts, deliberately not done here.
+CI: `.github/workflows/build.yml` runs tests, builds the .deb, and builds
+ubuntu + windows + macos PyInstaller bundles; every job fails if no
+artifact is produced. Windows needs `packaging/aurora.ico`, macOS needs
+`packaging/aurora.icns` for real icons (spec warns + uses default icon
+until they exist). No Windows installer (Inno Setup/NSIS) yet. ffmpeg is
+bundled only if found at build time (`AURORA_FFMPEG`/PATH), else system
+ffmpeg is required for Browse downloads; yt-dlp ships as a Python package.
+Unsigned binaries will trigger SmartScreen/Gatekeeper warnings until
+code-signing + macOS notarization/DMG are added — paid Apple/Microsoft
+developer accounts, deliberately not done here.
 
 ## Linux, any distro
 | Format | Command | Covers |
 |---|---|---|
-| AppImage | `bash linux-packages/build-appimage.sh` | any distro, portable |
+| AppImage | `APPIMAGETOOL=... bash linux-packages/build-appimage.sh` | any distro, portable |
 | .deb | `bash linux-packages/build-debian.sh` | Debian/Ubuntu/Kali/Mint/Pop!_OS |
-| RPM | `rpmbuild -ba linux-packages/aurora-music.spec` | Fedora/openSUSE/RHEL |
-| Arch | `cd linux-packages && makepkg -si` | Arch/Manjaro/EndeavourOS |
-| Flatpak | `flatpak-builder build-dir linux-packages/com.aurora.Music.json` | any distro, sandboxed |
+| RPM | copy sources to `~/rpmbuild/SOURCES`, then `rpmbuild -ba linux-packages/aurora-music.spec` | Fedora/openSUSE/RHEL |
+| Arch | `cd linux-packages && makepkg -si` (needs v21.1.0 tag) | Arch/Manjaro/EndeavourOS |
+| Flatpak | `flatpak-builder --force-clean build-dir linux-packages/com.aurora.Music.json` | any distro, sandboxed |
+
+AppImage refuses an unverified appimagetool download (set `APPIMAGETOOL`
+or `APPIMAGETOOL_SHA256`); ffmpeg not bundled unless
+`AURORA_BUNDLE_FFMPEG=1`. Flatpak uses KDE runtime 6.8 + pip PySide6,
+`xdg-music`/`xdg-download` only (no home access), not Flathub-ready.
 
 ## Mobile (Android + iOS)
 ```bash
