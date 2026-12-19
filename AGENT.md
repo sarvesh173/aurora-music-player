@@ -47,7 +47,7 @@ aurora-player --status
 **JSON Response Output:**
 ```json
 {
-  "version": "21.0.0",
+  "version": "21.1.0",
   "playback_state": "playing",
   "volume": 75,
   "position_ms": 42150,

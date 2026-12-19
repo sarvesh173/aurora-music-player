@@ -1,5 +1,9 @@
 # Aurora Music Player — Arch Linux PKGBUILD
-# Maintainer: Aurora Project
+# Maintainer: sarvesh173
+# Version single source of truth: pyproject.toml (21.1.0); keep pkgver in sync.
+# NOTE: source is the GitHub release tarball for tag v$pkgver. That tag must
+# exist before makepkg can fetch it. Before any AUR submission replace
+# sha256sums SKIP with the real checksum (`makepkg -g`).
 pkgname=aurora-music
 pkgver=21.1.0
 pkgrel=1
@@ -7,15 +11,17 @@ pkgdesc="Lightweight Material 3 music player with browse, equalizer, visualizer,
 arch=('any')
 url="https://github.com/sarvesh173/aurora-music-player"
 license=('MIT')
-depends=('python-pyside6' 'python-mutagen' 'python-numpy' 'ffmpeg' 'yt-dlp')
-optdepends=('python-mpris_server: MPRIS media-key support')
-source=("aurora_player.py::file:///opt/aurora-music/aurora_player.py")
+depends=('python>=3.10' 'python-pyside6' 'python-mutagen' 'python-numpy'
+         'python-platformdirs' 'ffmpeg' 'yt-dlp')
+optdepends=('python-mpris_server: MPRIS media-key support (AUR)')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/sarvesh173/aurora-music-player/archive/refs/tags/v$pkgver.tar.gz")
 sha256sums=('SKIP')
 
 package() {
-    install -Dm644 "$srcdir/aurora_player.py" "$pkgdir/opt/aurora-music/aurora_player.py"
-    install -Dm644 "icon-256.png" "$pkgdir/usr/share/icons/hicolor/256x256/apps/aurora-music.png"
-    install -Dm644 "icon-512.png" "$pkgdir/usr/share/icons/hicolor/512x512/apps/aurora-music.png"
+    cd "$srcdir/aurora-music-player-$pkgver"
+    install -Dm644 aurora-player/aurora_player.py "$pkgdir/opt/aurora-music/aurora_player.py"
+    install -Dm644 aurora-player/icon-256.png "$pkgdir/usr/share/icons/hicolor/256x256/apps/aurora-music.png"
+    install -Dm644 aurora-player/icon-512.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/aurora-music.png"
     install -Dm755 /dev/stdin "$pkgdir/usr/bin/aurora-music" << 'LAUNCHER'
 #!/usr/bin/env bash
 export QT_AUTO_SCREEN_SCALE_FACTOR=1

@@ -5,11 +5,16 @@
 # Usage:  bash packaging/build_deb.sh   (run from repo root or anywhere)
 # Output: packages/aurora-music_<version>_all.deb
 # ============================================================
-set -e
+set -euo pipefail
+umask 022  # dpkg-deb rejects control dirs/files with restrictive perms
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(dirname "$HERE")"                 # repo root (contains aurora-player/)
 SRC="$ROOT/aurora-player"
-VERSION="$(grep -oP 'APP_VERSION\s*=\s*"\K[0-9.]+' "$SRC/aurora_player.py")"
+VERSION="$(grep -oP 'APP_VERSION\s*=\s*"\K[0-9.]+' "$SRC/aurora_player.py" || true)"
+# Single source of truth is pyproject.toml (21.1.0); APP_VERSION must match it.
+[ -n "$VERSION" ] || { echo "ERROR: APP_VERSION not found in aurora_player.py" >&2; exit 1; }
+PYPROJECT_VERSION="$(grep -oP '^version\s*=\s*"\K[0-9.]+' "$ROOT/pyproject.toml" | head -1)"
+[ "$VERSION" = "$PYPROJECT_VERSION" ] || { echo "ERROR: version drift APP_VERSION=$VERSION pyproject=$PYPROJECT_VERSION" >&2; exit 1; }
 OUT="$ROOT/packages"
 PKG="/tmp/aurora-deb-build/aurora-music_${VERSION}_all"
 
@@ -63,11 +68,10 @@ Section: sound
 Priority: optional
 Architecture: all
 Installed-Size: $INSTALLED_SIZE
-Depends: python3 (>= 3.9), python3-pyside6.qtwidgets, python3-pyside6.qtgui, python3-pyside6.qtcore, python3-pyside6.qtmultimedia, python3-pyside6.qtsvg
-Recommends: python3-mutagen, python3-pip, ffmpeg, yt-dlp
-Suggests:
+Depends: python3 (>= 3.10), python3-pyside6.qtwidgets, python3-pyside6.qtgui, python3-pyside6.qtcore, python3-pyside6.qtmultimedia, python3-pyside6.qtsvg, python3-pyside6.qtnetwork, python3-mutagen, python3-numpy, python3-platformdirs
+Recommends: ffmpeg, yt-dlp
 Maintainer: Aurora Project <aurora@localhost>
-Homepage: https://github.com/devrath/Material-3-Design-Kit
+Homepage: https://github.com/sarvesh173/aurora-music-player
 Description: Lightweight Material 3 music player
  Aurora Music is a fast, native Qt music player with a full
  Material Design 3 dark theme. Runs smoothly on low-spec
@@ -75,35 +79,19 @@ Description: Lightweight Material 3 music player
  full playlist management, queue editing, live hue-slider
  theming, animated beat-graph visualizer, search, MPRIS media
  keys, system tray, agent-friendly CLI (queue/playlist/theme),
- playback via QtMultimedia. v17.5 adds Browse: online iTunes
- search with infinite scroll, auto-suggestions, FULL-TRACK downloads
- (yt-dlp + ffmpeg), and multi-strategy YouTube bot-protection bypass
- (cookies-from-browser, cookies.txt, client-rotation, Invidious,
- SAPISIDHASH Innertube, plain yt-dlp) to ~/Downloads/.
+ playback via QtMultimedia. Browse: online iTunes search with
+ infinite scroll, auto-suggestions and yt-dlp + ffmpeg downloads
+ (browser cookies opt-in only, off by default). Qt >= 6.8 enables
+ live spectrum sync; Qt 6.5-6.7 uses the fallback.
 EOF
 
-# ---- postinst: optional MPRIS support via pip (never fatal) ----
+# ---- postinst: never install Python packages as root (security P0) ----
 cat > "$PKG/DEBIAN/postinst" <<'EOF'
 #!/bin/sh
 set -e
-# Optional: MPRIS media-key support (package not in Debian repos)
-if command -v pip3 >/dev/null 2>&1; then
-  pip3 install --quiet --break-system-packages mpris_server >/dev/null 2>&1 || \
-    echo "aurora-music: MPRIS support skipped (pip install mpris_server failed — app still works)"
-fi
-# v17.5: yt-dlp is REQUIRED for Browse full-track downloads (ffmpeg is a
-# hard Recommends in the control file). Install yt-dlp via pip if not present.
-# v17.5 adds multi-strategy bot-bypass (cookies-from-browser, cookies.txt,
-# client-rotation, Invidious, SAPISIDHASH Innertube, plain yt-dlp).
-if ! command -v yt-dlp >/dev/null 2>&1; then
-  if command -v pip3 >/dev/null 2>&1; then
-    pip3 install --quiet --break-system-packages yt-dlp >/dev/null 2>&1 || \
-      echo "aurora-music: yt-dlp install skipped — Browse downloads will not work until you run: pip3 install --break-system-packages yt-dlp"
-  fi
-fi
-# refresh icon/desktop caches if tools exist
 command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database -q || true
 command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -q /usr/share/icons/hicolor || true
+echo "aurora-music: optional MPRIS/yt-dlp are NOT installed as root; install via apt/pipx as your user if needed."
 exit 0
 EOF
 chmod 755 "$PKG/DEBIAN/postinst"

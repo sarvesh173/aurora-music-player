@@ -5,7 +5,7 @@
 A ready-built package ships in the `packages/` folder:
 
 ```bash
-sudo apt install ./packages/aurora-music_19.1.0_all.deb
+sudo apt install ./packages/aurora-music_21.1.0_all.deb
 aurora-music        # or find "Aurora Music" in your app menu
 ```
 
@@ -37,7 +37,7 @@ What it does:
 Verify:
 
 ```bash
-aurora-player --version     # → 19.1.0
+aurora-player --version     # → 21.1.0
 aurora-player               # launches the Material 3 UI
 ```
 
