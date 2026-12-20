@@ -6878,8 +6878,7 @@ def main():
         for _ in range(10):
             app.processEvents()
         print(f"[Aurora] SMOKE OK {APP_NAME} v{APP_VERSION}", flush=True)
-        w.close(); app.quit()
-        return
+        os._exit(0)  # avoid Qt teardown abort on some platforms
     if args and args[0] in ("--play","--pause","--toggle","--next","--prev","--previous","--stop","--queue-clear"):
         if is_running(): send_cmd(args); print(f"[Aurora] Sent: {args[0]}"); return
         else: print("[Aurora] Not running."); sys.exit(1)

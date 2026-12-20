@@ -223,7 +223,7 @@ jobs:
       - name: Build iOS app (unsigned)
         run: |
           set -e
-          pip install "briefcase==0.3.19"
+          pip install "briefcase>=0.3.20,<0.4"
           briefcase create iOS && briefcase build iOS
           app="$(find build -name '*.app' -maxdepth 6 -print -quit)"
           test -n "$app"
