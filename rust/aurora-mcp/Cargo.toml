@@ -1,0 +1,8 @@
+[package]
+name = "aurora-mcp"
+version = "0.1.0"
+edition = "2021"
+description = "Aurora MCP server prototype (rmcp, stdio)"
+license = "MIT"
+[dependencies]
+aurora-core = { path = "../aurora-core" }

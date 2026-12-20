@@ -1,7 +1,7 @@
 # Cross-platform base. Linux users who want MPRIS: ../requirements/linux.txt
 PySide6>=6.5.0
 mutagen>=1.47.0
-yt-dlp>=2024.0.0
+yt-dlp[default,curl-cffi]>=2026.12.12
 platformdirs>=4.0
 mpris_server>=0.1.0; sys_platform == "linux"
 # ffmpeg is a system/bundled binary: apt/dnf/pacman, brew, or winget.

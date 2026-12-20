@@ -1,0 +1,39 @@
+name: Mobile (Android APK / iOS unsigned)
+# Manual only: Android needs the SDK/Gradle toolchain, iOS signing needs
+# an Apple Developer account. This workflow builds what CI can build;
+# store signing/release stays a human step (see CROSS_PLATFORM.md).
+# Green-with-no-artifact is a failure: verify + if-no-files-found: error.
+on: workflow_dispatch
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: "17"}
+      - run: pip install briefcase
+      - run: briefcase create android && briefcase build android
+      - name: Verify APK exists
+        run: |
+          apk="$(find build -name '*.apk' -print -quit 2>/dev/null)"
+          test -n "$apk" || { echo "ERROR: no APK produced"; exit 1; }
+          ls -lh "$apk"
+      - uses: actions/upload-artifact@v4
+        with: {name: aurora-android, path: "build/**/outputs/**/*.apk", if-no-files-found: error}
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install briefcase
+      - run: briefcase create iOS && briefcase build iOS
+      - name: Verify unsigned .app exists
+        run: |
+          app="$(find build -name '*.app' -maxdepth 6 -print -quit 2>/dev/null)"
+          test -n "$app" || { echo "ERROR: no .app produced"; exit 1; }
+          ls -ld "$app"
+      - uses: actions/upload-artifact@v4
+        with: {name: aurora-ios-unsigned, path: "build/**/*.app/**", if-no-files-found: error}

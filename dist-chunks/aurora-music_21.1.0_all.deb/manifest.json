@@ -1,0 +1,23 @@
+{
+  "file": "aurora-music_21.1.0_all.deb",
+  "size": 172294,
+  "sha256": "f44ce0792584502c899bb4735f065bdb3c5328ab8a0adde76c2035cee3bbb347",
+  "chunk_size": 65536,
+  "chunks": [
+    {
+      "name": "part-000",
+      "size": 65536,
+      "sha256": "0cf5507854b7635dcd0d332749e3af5c0133dcc53707ae80082fce07ba3a72fd"
+    },
+    {
+      "name": "part-001",
+      "size": 65536,
+      "sha256": "d414ed4b45e3873f0493bfe76fc394e6c47a6507793dcefe30154d1003e6f971"
+    },
+    {
+      "name": "part-002",
+      "size": 41222,
+      "sha256": "83485c2bc12e2ea42f79344e085cad4a0661d07201174bda5be23957802b34d0"
+    }
+  ]
+}

@@ -18,13 +18,8 @@ Source1:    icon-256.png
 Source2:    icon-512.png
 Source3:    com.aurora.Music.desktop
 BuildArch:  noarch
-Requires:   python3 >= 3.10
-Requires:   python3-pyside6-qtcore
-Requires:   python3-pyside6-qtgui
-Requires:   python3-pyside6-qtwidgets
-Requires:   python3-pyside6-qtmultimedia
-Requires:   python3-pyside6-qtsvg
-Requires:   python3-pyside6-qtnetwork
+Requires:   python3 >= 3.12
+Requires:   python3-pyside6 >= 6.5
 Requires:   python3-mutagen
 Requires:   python3-numpy
 Requires:   python3-platformdirs

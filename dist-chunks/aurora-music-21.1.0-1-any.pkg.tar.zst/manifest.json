@@ -1,0 +1,26 @@
+{
+  "file": "aurora-music-21.1.0-1-any.pkg.tar.zst",
+  "size": 181178,
+  "sha256": "0e90646b33f23d0decda1249fdd543e0f34d8740d18408a5b5680fad7c522abb",
+  "chunks": [
+    {
+      "part": "part-000",
+      "size": 65536,
+      "sha256": "ea66f2c5e44b7fff84b4456da1f2e0dae1216e9e6322f5d3db0fcc13582d7ffa",
+      "blob": "8e44e8d33a752ec3081c365db8a9a8725c3ce319"
+    },
+    {
+      "part": "part-001",
+      "size": 65536,
+      "sha256": "86a02d2b731571f68c2d9ff959e11a125d2263fb85a8366765b6e83905772f04",
+      "blob": "9e496073179cc594c0c950fbd1677cf72a15d950"
+    },
+    {
+      "part": "part-002",
+      "size": 50106,
+      "sha256": "3585fb1911f94b0899b35e8f158203e04b173d82b1a03ba83a3da0fc45fcc441",
+      "blob": "1c3e53d1e7a8d2eb80cc6dc86782789dd613b2db"
+    }
+  ],
+  "reassemble": "cat part-* > aurora-music-21.1.0-1-any.pkg.tar.zst  # verify sha256 above"
+}
