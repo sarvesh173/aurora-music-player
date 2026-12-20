@@ -14,14 +14,16 @@
         "--filesystem=xdg-music",
         "--filesystem=xdg-download",
         "--talk-name=org.mpris.MediaPlayer2.aurora",
-        "--own-name=org.mpris.MediaPlayer2.aurora*"
+        "--own-name=org.mpris.MediaPlayer2.aurora"
     ],
     "modules": [
         {
             "name": "python-deps",
             "buildsystem": "simple",
             "build-options": {
-                "build-args": ["--share=network"]
+                "build-args": [
+                    "--share=network"
+                ]
             },
             "build-commands": [
                 "pip3 install --prefix=/app 'PySide6>=6.8,<6.9' 'mutagen>=1.47.0' 'numpy>=1.24' 'platformdirs>=4.0' 'yt-dlp[default,curl-cffi]>=2026.12.12' 'mpris_server>=0.9.6'"
@@ -40,10 +42,22 @@
                 "chmod +x /app/bin/aurora-music"
             ],
             "sources": [
-                {"type": "file", "path": "../aurora-player/aurora_player.py"},
-                {"type": "file", "path": "../aurora-player/icon-512.png"},
-                {"type": "file", "path": "com.aurora.Music.desktop"},
-                {"type": "file", "path": "com.aurora.Music.metainfo.xml"}
+                {
+                    "type": "file",
+                    "path": "../aurora-player/aurora_player.py"
+                },
+                {
+                    "type": "file",
+                    "path": "../aurora-player/icon-512.png"
+                },
+                {
+                    "type": "file",
+                    "path": "com.aurora.Music.desktop"
+                },
+                {
+                    "type": "file",
+                    "path": "com.aurora.Music.metainfo.xml"
+                }
             ]
         }
     ]
