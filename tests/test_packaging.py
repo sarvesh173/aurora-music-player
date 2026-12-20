@@ -47,12 +47,13 @@ class VersionConsistencyTest(unittest.TestCase):
 
 
 class DebTest(unittest.TestCase):
-    def test_deps_include_qtnetwork_and_python_libs(self):
+    def test_bundled_binary_no_system_pyside6_deps(self):
+        # python3-pyside6.* does not exist on Debian 12 / Ubuntu <=24.04;
+        # the .deb ships the PyInstaller onefile binary instead.
         script = read("packaging/build_deb.sh")
-        for dep in ("python3-pyside6.qtnetwork", "python3-pyside6.qtmultimedia",
-                    "python3-pyside6.qtsvg", "python3-mutagen",
-                    "python3-numpy", "python3-platformdirs"):
-            self.assertIn(dep, script)
+        self.assertIn("dist/aurora-music", script)
+        self.assertIn("libegl1", script)
+        self.assertNotIn("Depends: python3-pyside6", script)
 
     def test_no_root_pip_and_correct_homepage(self):
         script = read("packaging/build_deb.sh")
