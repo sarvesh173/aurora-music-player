@@ -82,7 +82,7 @@ jobs:
           useradd -m builder
           cp linux-packages/PKGBUILD /tmp/PKGBUILD
           chown -R builder:builder "$GITHUB_WORKSPACE" /tmp/PKGBUILD
-          su builder -c "cd /tmp && makepkg -f --noconfirm"
+          su builder -c "cd /tmp && makepkg -df --noconfirm"
           ls -lh /tmp/*.pkg.tar.zst
       - name: Upload to release
         run: gh release upload "$TAG" /tmp/*.pkg.tar.zst --clobber
