@@ -31,22 +31,22 @@ license = {file = "LICENSE"}
 formal_name = "Aurora Music"
 description = "Aurora Music Player mobile"
 sources = ["mobile/src/aurora_mobile", "aurora_core"]
-requires = ["toga-core>=0.4.5", "platformdirs>=4.0", "mutagen>=1.47.0"]
+requires = ["toga-core>=0.5,<0.7", "platformdirs>=4.0", "mutagen>=1.47.0"]
 
 [tool.briefcase.app.aurora-mobile.android]
-requires = ["toga-android>=0.4.5"]
+requires = ["toga-android>=0.5,<0.7"]
 [tool.briefcase.app.aurora-mobile.android.gradle]
 build_gradle_dependencies = ["com.google.android.material:material:1.12.0"]
 
 [tool.briefcase.app.aurora-mobile.iOS]
-requires = ["toga-iOS>=0.4.5"]
+requires = ["toga-iOS>=0.5,<0.7"]
 
 [tool.briefcase.app.aurora-mobile.macOS]
-requires = ["toga-cocoa>=0.4.5"]
+requires = ["toga-cocoa>=0.5,<0.7"]
 
 [tool.briefcase.app.aurora-mobile.windows]
-requires = ["toga-winforms>=0.4.5"]
+requires = ["toga-winforms>=0.5,<0.7"]
 
 [tool.briefcase.app.aurora-mobile.linux]
-requires = ["toga-gtk>=0.4.5"]
+requires = ["toga-gtk>=0.5,<0.7"]
 system_requires = []
