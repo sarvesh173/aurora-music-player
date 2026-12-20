@@ -46,7 +46,7 @@ jobs:
             adb shell pidof com.aurora.aurora_mobile > pid.txt || true
             adb logcat -d > logcat.txt
             cat pid.txt
-            grep -i -E "FATAL EXCEPTION|AndroidRuntime|ModuleNotFoundError|TypeError|padding" logcat.txt && exit 1 || true
+            grep -E "FATAL EXCEPTION|python.stderr|Process com.aurora.aurora_mobile.*died|ModuleNotFoundError" logcat.txt && exit 1 || true
             test -s pid.txt
       - uses: actions/upload-artifact@v4
         if: always()
