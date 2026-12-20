@@ -13,6 +13,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Build bundled binary for .deb
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libcairo2-dev libgirepository1.0-dev gir1.2-gtk-3.0 pkg-config python3-dev libdbus-1-dev libglib2.0-dev libegl1
+          pip install "pyinstaller==6.11.1" -r requirements/linux.txt
+          pyinstaller packaging/aurora.spec --noconfirm
+          QT_QPA_PLATFORM=offscreen ./dist/aurora-music --smoke-test
       - name: Build .deb
         run: bash linux-packages/build-debian.sh
       - name: Verify .deb artifact exists and parses
@@ -21,6 +30,8 @@ jobs:
           test -n "$deb" || { echo "ERROR: no .deb produced"; exit 1; }
           dpkg-deb -I "$deb"
           dpkg-deb -c "$deb" | grep -q "usr/bin/aurora-music"
+          sudo apt-get install -y "./$deb" libegl1
+          QT_QPA_PLATFORM=offscreen timeout 60 aurora-music --smoke-test
       - uses: actions/upload-artifact@v4
         with:
           name: aurora-music-deb
@@ -50,11 +61,31 @@ jobs:
       - name: Install deps (per-OS requirements)
         shell: bash
         run: |
-          python -m pip install --upgrade pip pyinstaller
+          python -m pip install --upgrade pip "pyinstaller==6.11.1"
           if [ "$RUNNER_OS" = "Linux" ]; then pip install -r requirements/linux.txt;
           elif [ "$RUNNER_OS" = "Windows" ]; then pip install -r requirements/windows.txt;
           else pip install -r requirements/macos.txt; fi
       - run: pyinstaller packaging/aurora.spec --noconfirm
+      - name: Smoke launch built artifact (offscreen)
+        shell: bash
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          set -e
+          export AURORA_CONFIG_DIR="$RUNNER_TEMP/aurora-smoke-config"
+          mkdir -p "$AURORA_CONFIG_DIR"
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            ./dist/aurora-music.exe --smoke-test
+          elif [ "$RUNNER_OS" = "macOS" ]; then
+            "./dist/Aurora Music.app/Contents/MacOS/aurora-music" --smoke-test || ./dist/aurora-music --smoke-test
+          else
+            ./dist/aurora-music --smoke-test
+          fi
+      - name: Ad-hoc sign macOS app (valid seal, not notarized)
+        if: runner.os == 'macOS'
+        run: |
+          codesign --force --deep --sign - "dist/Aurora Music.app"
+          codesign --verify --deep --strict "dist/Aurora Music.app"
       - name: Verify artifact exists (green-with-no-artifact is a failure)
         shell: bash
         run: |
