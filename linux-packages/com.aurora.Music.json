@@ -19,11 +19,9 @@
     "modules": [
         {
             "name": "krb5",
-            "buildsystem": "autotools",
-            "subdir": "src",
-            "config-opts": [
-                "--disable-static",
-                "--without-system-verto"
+            "buildsystem": "simple",
+            "build-commands": [
+                "cd src && autoreconf -fi && ./configure --prefix=/app --disable-static --without-system-verto && make -j$(nproc) && make install"
             ],
             "sources": [
                 {
