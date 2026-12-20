@@ -50,12 +50,15 @@ a = Analysis([str(ROOT / "aurora-player" / "aurora_player.py")],
              hiddenimports=hidden, hookspath=[], runtime_hooks=[],
              excludes=["tkinter"], noarchive=False)
 pyz = PYZ(a.pure)
-exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="aurora-music",
-          console=False, icon=icon)
-coll = COLLECT(exe, a.binaries, a.datas, name="aurora-music")
+# Onefile: a single self-contained executable. The previous onedir
+# bundle crashed instantly when the exe was separated from its
+# _internal/ folder (zip-preview double-click, exe copied alone).
+exe = EXE(pyz, a.scripts, a.binaries, a.datas, [], name="aurora-music",
+          console=False, icon=icon, upx=False)
 if sys.platform == "darwin":
-    app = BUNDLE(coll, name="Aurora Music.app", icon=icon,
+    app = BUNDLE(exe, name="Aurora Music.app", icon=icon,
                  bundle_identifier="com.aurora.music",
                  info_plist={"CFBundleShortVersionString": VERSION,
                              "CFBundleVersion": VERSION,
+                             "LSMinimumSystemVersion": "12.0",
                              "NSHighResolutionCapable": True})

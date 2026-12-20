@@ -20,6 +20,10 @@ Source3:    com.aurora.Music.desktop
 BuildArch:  noarch
 Requires:   python3 >= 3.12
 Requires:   python3-pyside6 >= 6.5
+Requires:   qt6-qtmultimedia
+Requires:   qt6-qtsvg
+Requires:   qt6-qtwayland
+Requires:   xcb-util-cursor
 Requires:   python3-mutagen
 Requires:   python3-numpy
 Requires:   python3-platformdirs

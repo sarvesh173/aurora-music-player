@@ -13,7 +13,7 @@ jobs:
         with: {python-version: "3.12"}
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: "17"}
-      - run: pip install briefcase
+      - run: pip install "briefcase==0.3.19"
       - run: briefcase create android && briefcase build android
       - name: Verify APK exists
         run: |
@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install briefcase
+      - run: pip install "briefcase==0.3.19"
       - run: briefcase create iOS && briefcase build iOS
       - name: Verify unsigned .app exists
         run: |

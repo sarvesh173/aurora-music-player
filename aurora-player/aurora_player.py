@@ -82,7 +82,7 @@ try:
         QProgressBar, QToolButton, QGridLayout, QSpacerItem, QSpinBox, QCheckBox)
     from PySide6.QtCore import (Qt, QUrl, QTimer, QThread, Signal, QSize, QPropertyAnimation,
         QEasingCurve, QByteArray, QParallelAnimationGroup, QSequentialAnimationGroup,
-        QRectF, QRect, QObject, QPoint, QMutex, QReadWriteLock, Property)
+        QRectF, QRect, QObject, QPoint, QMutex, QReadWriteLock, Property, QLockFile)
     from PySide6.QtGui import (QIcon, QFont, QPixmap, QColor, QPalette, QAction, QImage,
         QPainter, QLinearGradient, QBrush, QPen, QPainterPath, QFontMetrics)
     from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput, QMediaDevices, QAudioFormat
@@ -94,7 +94,19 @@ try:
     from PySide6.QtSvg import QSvgRenderer
     from PySide6.QtNetwork import QNetworkAccessManager, QNetworkRequest, QNetworkReply
 except ImportError:
-    print("ERROR: pip install PySide6 --break-system-packages"); sys.exit(1)
+    # Windowed builds have no console: leave a diagnosable crash.log
+    # instead of exiting silently (the "double-click, nothing" crash).
+    import traceback
+    _msg = traceback.format_exc()
+    for _log in (Path.home() / "aurora-crash.log",):
+        try:
+            with open(_log, "a", encoding="utf-8") as _fh:
+                _fh.write(f"\n[{datetime.now().isoformat()}] Qt import failed\n{_msg}")
+        except Exception:
+            pass
+    print(f"ERROR: Qt failed to load. Details in ~/aurora-crash.log\n{_msg}",
+          file=sys.stderr)
+    sys.exit(1)
 
 try:
     from mutagen import File as MutagenFile
@@ -110,8 +122,8 @@ if sys.platform == "linux":  # MPRIS/D-Bus is Linux-only; Win/macOS use Qt media
         from mpris_server.adapters import MprisAdapter
         from mpris_server.base import PlayState, Track
         HAS_MPRIS = True
-    except ImportError:
-        pass
+    except Exception:
+        pass  # broken gi/typelib raises ValueError, not ImportError
 
 # ===== Constants =====
 APP_NAME = "Aurora Music Player"
@@ -242,7 +254,11 @@ def _config_dir():
     return legacy
 
 CONFIG_DIR = _config_dir()
-CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+try:
+    CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+except OSError:
+    import tempfile
+    CONFIG_DIR = Path(tempfile.mkdtemp(prefix='aurora-config-'))
 CONFIG_FILE = CONFIG_DIR / "settings.json"
 PID_FILE = CONFIG_DIR / "pid.lock"
 PLAYLISTS_FILE = CONFIG_DIR / "playlists.json"
@@ -1970,8 +1986,20 @@ def load_cfg():
     d={"vol":70,"repeat":"off","shuffle":False,"sort":"date","last":-1,"w":1100,"h":750,
        "theme_hue":DEFAULT_HUE,"show_viz":True}  # v15
     if CONFIG_FILE.exists():
-        try: d.update(json.loads(CONFIG_FILE.read_text()))
-        except: pass
+        try:
+            raw=json.loads(CONFIG_FILE.read_text())
+            if isinstance(raw, dict): d.update(raw)
+        except Exception: pass
+    # Wrong-typed values in valid JSON bricked startup (theme_id str etc).
+    def _int(key, default, lo, hi):
+        try: d[key]=max(lo,min(hi,int(d.get(key,default))))
+        except (TypeError,ValueError): d[key]=default
+    _int("vol",70,0,100); _int("w",1100,400,10000); _int("h",750,300,10000)
+    _int("theme_hue",DEFAULT_HUE,0,359); _int("theme_id",0,0,3); _int("last",-1,-1,1000000)
+    try: d["crossfade_seconds"]=max(0.0,min(30.0,float(d.get("crossfade_seconds",0) or 0)))
+    except (TypeError,ValueError): d["crossfade_seconds"]=0.0
+    for _k in ("shuffle","show_viz","onboarded_v20"):
+        if _k in d: d[_k]=bool(d[_k]) if isinstance(d[_k],(bool,int)) else False
     _CFG_CACHE.update(mtime=mtime, data=dict(d))
     return d
 
@@ -1986,8 +2014,11 @@ def save_cfg(c):
 
 def load_pl():
     if PLAYLISTS_FILE.exists():
-        try: return json.loads(PLAYLISTS_FILE.read_text())
-        except: pass
+        try:
+            raw=json.loads(PLAYLISTS_FILE.read_text())
+            if isinstance(raw, dict):
+                return {str(k):[str(x) for x in v] for k,v in raw.items() if isinstance(v,list)}
+        except Exception: pass
     return {}
 
 def save_pl(p):
@@ -5398,8 +5429,13 @@ class Win(QMainWindow):
         sc.setContext(Qt.WidgetShortcut)
 
     def _tray(self):
+        try:
+            self._tray_inner()
+        except Exception:
+            pass  # tray is cosmetic; never block startup
+    def _tray_inner(self):
         if not QSystemTrayIcon.isSystemTrayAvailable(): return
-        self.tray=QSystemTrayIcon()
+        self.tray=QSystemTrayIcon(self)
         # Set icon before showing (prevents "No Icon set" warning)
         icon = QIcon.fromTheme("audio-x-generic")
         if icon.isNull():
@@ -5408,7 +5444,7 @@ class Win(QMainWindow):
             icon = QIcon(pm)
         self.tray.setIcon(icon)
         self.tray.setToolTip(APP_NAME)
-        m=QMenu()
+        m=QMenu(self); self.tray_menu=m  # setContextMenu does not take ownership
         for txt,fn in [("Play/Pause",self.toggle),("Next",self.next),("Previous",self.prev)]:
             a=QAction(txt,self); a.triggered.connect(fn); m.addAction(a)
         m.addSeparator(); a=QAction("Quit",self); a.triggered.connect(self.close); m.addAction(a)
@@ -6817,6 +6853,33 @@ class _LyricsOverlay(QWidget):
 # ===== Main =====
 def main():
     args=sys.argv[1:]
+    # Windowed builds (console=False) hide tracebacks; always leave a
+    # crash.log in the config dir so a launch crash is diagnosable.
+    def _crash_hook(exc_type, exc, tb):
+        try:
+            import traceback
+            with open(CONFIG_DIR / "crash.log", "a", encoding="utf-8") as fh:
+                fh.write(f"\n[{datetime.now().isoformat()}] ")
+                traceback.print_exception(exc_type, exc, tb, file=fh)
+        except Exception:
+            pass
+        sys.__excepthook__(exc_type, exc, tb)
+    sys.excepthook = _crash_hook
+    if args and args[0] == "--smoke-test":
+        # CI launch test: build the real main window, show it, process
+        # events briefly, then exit 0. Any startup crash exits non-zero
+        # with the traceback on stderr and in crash.log.
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        app = QApplication(sys.argv)
+        app.setApplicationName(APP_NAME)
+        app.setApplicationVersion(APP_VERSION)
+        app.setStyleSheet(build_ss())
+        w = Win(); w.show()
+        for _ in range(10):
+            app.processEvents()
+        print(f"[Aurora] SMOKE OK {APP_NAME} v{APP_VERSION}", flush=True)
+        w.close(); app.quit()
+        return
     if args and args[0] in ("--play","--pause","--toggle","--next","--prev","--previous","--stop","--queue-clear"):
         if is_running(): send_cmd(args); print(f"[Aurora] Sent: {args[0]}"); return
         else: print("[Aurora] Not running."); sys.exit(1)
@@ -7027,7 +7090,12 @@ Config: {CONFIG_FILE}"""); return
     # v12.2: enforce the single-instance lock for plain GUI launches too.
     # Previously a second 'aurora-player' clobbered the PID file, and the two
     # instances fought over IPC — agent commands went to the wrong window.
-    if is_running() and not args:
+    # QLockFile handles stale locks after a crash (PID-file + PID reuse
+    # made relaunch silently exit "Already running" on Windows/macOS).
+    global _instance_lock
+    _instance_lock = QLockFile(str(CONFIG_DIR / "aurora.lock"))
+    _instance_lock.setStaleLockTime(0)
+    if not args and not _instance_lock.tryLock(100):
         print("[Aurora] Already running."); return
     PID_FILE.write_text(str(os.getpid()))
     # v18: apply the saved theme (NEW) or hue (existing) BEFORE any widget/stylesheet is built

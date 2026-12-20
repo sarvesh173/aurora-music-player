@@ -16,7 +16,8 @@ VERSION="$(grep -oP 'APP_VERSION\s*=\s*"\K[0-9.]+' "$SRC/aurora_player.py" || tr
 PYPROJECT_VERSION="$(grep -oP '^version\s*=\s*"\K[0-9.]+' "$ROOT/pyproject.toml" | head -1)"
 [ "$VERSION" = "$PYPROJECT_VERSION" ] || { echo "ERROR: version drift APP_VERSION=$VERSION pyproject=$PYPROJECT_VERSION" >&2; exit 1; }
 OUT="$ROOT/packages"
-PKG="/tmp/aurora-deb-build/aurora-music_${VERSION}_all"
+DEB_ARCH="$(dpkg --print-architecture 2>/dev/null || echo amd64)"
+PKG="/tmp/aurora-deb-build/aurora-music_${VERSION}_${DEB_ARCH}"
 
 echo "[build_deb] Aurora Music v$VERSION"
 rm -rf "$PKG"; mkdir -p "$PKG/DEBIAN" \
@@ -28,7 +29,16 @@ rm -rf "$PKG"; mkdir -p "$PKG/DEBIAN" \
   "$PKG/usr/share/doc/aurora-music"
 
 # ---- app payload ----
-install -m 755 "$SRC/aurora_player.py" "$PKG/opt/aurora-music/aurora_player.py"
+if [ -x "$ROOT/dist/aurora-music" ]; then
+  # Bundled PyInstaller onefile: no system Python/Qt dependency.
+  # python3-pyside6.* does not exist on Debian 12 / Ubuntu <=24.04,
+  # which made the old .deb uninstallable on its claimed targets.
+  install -m 755 "$ROOT/dist/aurora-music" "$PKG/opt/aurora-music/aurora-music"
+  BUNDLED=1
+else
+  echo "ERROR: dist/aurora-music binary missing; build it first (pyinstaller packaging/aurora.spec)" >&2
+  exit 1
+fi
 install -m 644 "$SRC/icon-256.png" "$PKG/usr/share/icons/hicolor/256x256/apps/aurora-music.png"
 install -m 644 "$SRC/icon-512.png" "$PKG/usr/share/icons/hicolor/512x512/apps/aurora-music.png"
 install -m 644 "$ROOT/README.md"  "$PKG/usr/share/doc/aurora-music/README.md" 2>/dev/null || true
@@ -39,6 +49,9 @@ cat > "$PKG/usr/bin/aurora-music" <<'EOF'
 #!/usr/bin/env bash
 # Aurora Music launcher — tuned for low-spec machines (4GB RAM / Celeron)
 export QT_AUTO_SCREEN_SCALE_FACTOR=1
+if [ -x /opt/aurora-music/aurora-music ]; then
+  exec /opt/aurora-music/aurora-music "$@"
+fi
 exec python3 /opt/aurora-music/aurora_player.py "$@"
 EOF
 chmod 755 "$PKG/usr/bin/aurora-music"
@@ -66,9 +79,9 @@ Package: aurora-music
 Version: $VERSION
 Section: sound
 Priority: optional
-Architecture: all
+Architecture: $DEB_ARCH
 Installed-Size: $INSTALLED_SIZE
-Depends: python3 (>= 3.10), python3-pyside6.qtwidgets, python3-pyside6.qtgui, python3-pyside6.qtcore, python3-pyside6.qtmultimedia, python3-pyside6.qtsvg, python3-pyside6.qtnetwork, python3-mutagen, python3-numpy, python3-platformdirs
+Depends: libegl1, libgl1, libpulse0, libxcb-cursor0, libxkbcommon0, libxkbcommon-x11-0, libfontconfig1, libdbus-1-3
 Recommends: ffmpeg, yt-dlp
 Maintainer: Aurora Project <aurora@localhost>
 Homepage: https://github.com/sarvesh173/aurora-music-player
@@ -98,6 +111,6 @@ chmod 755 "$PKG/DEBIAN/postinst"
 
 # ---- build ----
 mkdir -p "$OUT"
-dpkg-deb --build --root-owner-group "$PKG" "$OUT/aurora-music_${VERSION}_all.deb"
-echo "[build_deb] DONE -> $OUT/aurora-music_${VERSION}_all.deb"
-dpkg-deb -I "$OUT/aurora-music_${VERSION}_all.deb"
+dpkg-deb --build --root-owner-group "$PKG" "$OUT/aurora-music_${VERSION}_${DEB_ARCH}.deb"
+echo "[build_deb] DONE -> $OUT/aurora-music_${VERSION}_${DEB_ARCH}.deb"
+dpkg-deb -I "$OUT/aurora-music_${VERSION}_${DEB_ARCH}.deb"

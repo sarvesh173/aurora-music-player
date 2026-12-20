@@ -2,7 +2,8 @@ name: Android emulator smoke test
 on:
   workflow_dispatch:
   push:
-    branches: [fix/android-crash-emulator]
+    branches: [main, "fix/**"]
+  pull_request:
 permissions:
   contents: read
 jobs:
@@ -20,7 +21,7 @@ jobs:
         with: {distribution: temurin, java-version: "17"}
       - name: Build APK
         run: |
-          pip install briefcase
+          pip install "briefcase==0.3.19"
           briefcase create android
           briefcase build android
           apk="$(find build -name '*.apk' -print -quit)"
