@@ -1986,8 +1986,20 @@ def load_cfg():
     d={"vol":70,"repeat":"off","shuffle":False,"sort":"date","last":-1,"w":1100,"h":750,
        "theme_hue":DEFAULT_HUE,"show_viz":True}  # v15
     if CONFIG_FILE.exists():
-        try: d.update(json.loads(CONFIG_FILE.read_text()))
-        except: pass
+        try:
+            raw=json.loads(CONFIG_FILE.read_text())
+            if isinstance(raw, dict): d.update(raw)
+        except Exception: pass
+    # Wrong-typed values in valid JSON bricked startup (theme_id str etc).
+    def _int(key, default, lo, hi):
+        try: d[key]=max(lo,min(hi,int(d.get(key,default))))
+        except (TypeError,ValueError): d[key]=default
+    _int("vol",70,0,100); _int("w",1100,400,10000); _int("h",750,300,10000)
+    _int("theme_hue",DEFAULT_HUE,0,359); _int("theme_id",0,0,3); _int("last",-1,-1,1000000)
+    try: d["crossfade_seconds"]=max(0.0,min(30.0,float(d.get("crossfade_seconds",0) or 0)))
+    except (TypeError,ValueError): d["crossfade_seconds"]=0.0
+    for _k in ("shuffle","show_viz","onboarded_v20"):
+        if _k in d: d[_k]=bool(d[_k]) if isinstance(d[_k],(bool,int)) else False
     _CFG_CACHE.update(mtime=mtime, data=dict(d))
     return d
 
@@ -2002,8 +2014,11 @@ def save_cfg(c):
 
 def load_pl():
     if PLAYLISTS_FILE.exists():
-        try: return json.loads(PLAYLISTS_FILE.read_text())
-        except: pass
+        try:
+            raw=json.loads(PLAYLISTS_FILE.read_text())
+            if isinstance(raw, dict):
+                return {str(k):[str(x) for x in v] for k,v in raw.items() if isinstance(v,list)}
+        except Exception: pass
     return {}
 
 def save_pl(p):
@@ -5414,8 +5429,13 @@ class Win(QMainWindow):
         sc.setContext(Qt.WidgetShortcut)
 
     def _tray(self):
+        try:
+            self._tray_inner()
+        except Exception:
+            pass  # tray is cosmetic; never block startup
+    def _tray_inner(self):
         if not QSystemTrayIcon.isSystemTrayAvailable(): return
-        self.tray=QSystemTrayIcon()
+        self.tray=QSystemTrayIcon(self)
         # Set icon before showing (prevents "No Icon set" warning)
         icon = QIcon.fromTheme("audio-x-generic")
         if icon.isNull():
@@ -5424,7 +5444,7 @@ class Win(QMainWindow):
             icon = QIcon(pm)
         self.tray.setIcon(icon)
         self.tray.setToolTip(APP_NAME)
-        m=QMenu()
+        m=QMenu(self); self.tray_menu=m  # setContextMenu does not take ownership
         for txt,fn in [("Play/Pause",self.toggle),("Next",self.next),("Previous",self.prev)]:
             a=QAction(txt,self); a.triggered.connect(fn); m.addAction(a)
         m.addSeparator(); a=QAction("Quit",self); a.triggered.connect(self.close); m.addAction(a)
