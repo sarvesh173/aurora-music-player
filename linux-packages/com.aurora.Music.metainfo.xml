@@ -2,7 +2,8 @@
 <component type="desktop-application">
   <id>com.aurora.Music</id>
   <name>Aurora Music</name>
-  <summary>Lightweight Material 3 music player</summary>
+  <summary>Material 3 music player for desktop and mobile</summary>
+  <description><p>Aurora Music plays local files, searches online catalogues and downloads tracks. It includes an equalizer, a visualizer, playlists and an MCP server for control from other programs.</p></description>
   <metadata_license>MIT</metadata_license>
   <project_license>MIT</project_license>
   <developer id="com.aurora"><name>sarvesh173</name></developer>
