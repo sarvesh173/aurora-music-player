@@ -26,7 +26,7 @@ jobs:
         run: bash linux-packages/build-debian.sh
       - name: Verify .deb artifact exists and parses
         run: |
-          deb="$(ls packages/aurora-music_*_all.deb 2>/dev/null | head -1)"
+          deb="$(ls packages/aurora-music_*.deb 2>/dev/null | head -1)"
           test -n "$deb" || { echo "ERROR: no .deb produced"; exit 1; }
           dpkg-deb -I "$deb"
           dpkg-deb -c "$deb" | grep -q "usr/bin/aurora-music"
@@ -77,7 +77,7 @@ jobs:
           if [ "$RUNNER_OS" = "Windows" ]; then
             ./dist/aurora-music.exe --smoke-test
           elif [ "$RUNNER_OS" = "macOS" ]; then
-            "./dist/Aurora Music.app/Contents/MacOS/aurora-music" --smoke-test || ./dist/aurora-music --smoke-test
+            "./dist/Aurora Music.app/Contents/MacOS/aurora-music" --smoke-test
           else
             ./dist/aurora-music --smoke-test
           fi
