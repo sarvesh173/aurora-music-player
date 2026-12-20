@@ -52,7 +52,7 @@ jobs:
           if [ "$RUNNER_OS" = "Windows" ]; then
             ./dist/aurora-music.exe --smoke-test
           elif [ "$RUNNER_OS" = "macOS" ]; then
-            "./dist/Aurora Music.app/Contents/MacOS/aurora-music" --smoke-test || ./dist/aurora-music --smoke-test
+            "./dist/Aurora Music.app/Contents/MacOS/aurora-music" --smoke-test
           else
             ./dist/aurora-music --smoke-test
           fi
