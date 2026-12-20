@@ -30,7 +30,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        include:
+          - {os: ubuntu-latest, label: Linux-x86_64}
+          - {os: ubuntu-24.04-arm, label: Linux-arm64}
+          - {os: windows-latest, label: Windows-x64}
+          - {os: windows-11-arm, label: Windows-arm64}
+          - {os: macos-latest, label: macOS-arm64}
+          - {os: macos-15-intel, label: macOS-Intel-x86_64}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -56,6 +62,6 @@ jobs:
           find dist -maxdepth 2 | head -50
       - uses: actions/upload-artifact@v4
         with:
-          name: aurora-music-${{ runner.os }}
+          name: aurora-music-${{ matrix.label }}
           path: dist/
           if-no-files-found: error
