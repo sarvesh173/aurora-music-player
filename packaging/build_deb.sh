@@ -16,7 +16,8 @@ VERSION="$(grep -oP 'APP_VERSION\s*=\s*"\K[0-9.]+' "$SRC/aurora_player.py" || tr
 PYPROJECT_VERSION="$(grep -oP '^version\s*=\s*"\K[0-9.]+' "$ROOT/pyproject.toml" | head -1)"
 [ "$VERSION" = "$PYPROJECT_VERSION" ] || { echo "ERROR: version drift APP_VERSION=$VERSION pyproject=$PYPROJECT_VERSION" >&2; exit 1; }
 OUT="$ROOT/packages"
-PKG="/tmp/aurora-deb-build/aurora-music_${VERSION}_all"
+DEB_ARCH="$(dpkg --print-architecture 2>/dev/null || echo amd64)"
+PKG="/tmp/aurora-deb-build/aurora-music_${VERSION}_${DEB_ARCH}"
 
 echo "[build_deb] Aurora Music v$VERSION"
 rm -rf "$PKG"; mkdir -p "$PKG/DEBIAN" \
@@ -35,8 +36,8 @@ if [ -x "$ROOT/dist/aurora-music" ]; then
   install -m 755 "$ROOT/dist/aurora-music" "$PKG/opt/aurora-music/aurora-music"
   BUNDLED=1
 else
-  install -m 755 "$SRC/aurora_player.py" "$PKG/opt/aurora-music/aurora_player.py"
-  BUNDLED=0
+  echo "ERROR: dist/aurora-music binary missing; build it first (pyinstaller packaging/aurora.spec)" >&2
+  exit 1
 fi
 install -m 644 "$SRC/icon-256.png" "$PKG/usr/share/icons/hicolor/256x256/apps/aurora-music.png"
 install -m 644 "$SRC/icon-512.png" "$PKG/usr/share/icons/hicolor/512x512/apps/aurora-music.png"
@@ -78,9 +79,9 @@ Package: aurora-music
 Version: $VERSION
 Section: sound
 Priority: optional
-Architecture: all
+Architecture: $DEB_ARCH
 Installed-Size: $INSTALLED_SIZE
-Depends: libegl1, libgl1, libxcb-cursor0, libfontconfig1, libdbus-1-3
+Depends: libegl1, libgl1, libxcb-cursor0, libxkbcommon0, libfontconfig1, libdbus-1-3
 Recommends: ffmpeg, yt-dlp
 Maintainer: Aurora Project <aurora@localhost>
 Homepage: https://github.com/sarvesh173/aurora-music-player
@@ -110,6 +111,6 @@ chmod 755 "$PKG/DEBIAN/postinst"
 
 # ---- build ----
 mkdir -p "$OUT"
-dpkg-deb --build --root-owner-group "$PKG" "$OUT/aurora-music_${VERSION}_all.deb"
-echo "[build_deb] DONE -> $OUT/aurora-music_${VERSION}_all.deb"
-dpkg-deb -I "$OUT/aurora-music_${VERSION}_all.deb"
+dpkg-deb --build --root-owner-group "$PKG" "$OUT/aurora-music_${VERSION}_${DEB_ARCH}.deb"
+echo "[build_deb] DONE -> $OUT/aurora-music_${VERSION}_${DEB_ARCH}.deb"
+dpkg-deb -I "$OUT/aurora-music_${VERSION}_${DEB_ARCH}.deb"
