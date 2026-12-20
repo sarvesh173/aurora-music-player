@@ -143,7 +143,14 @@ jobs:
       - name: Build Android APK
         run: |
           set -e
-          pip install briefcase
+          if [ "${{ matrix.python }}" = "3.11" ]; then
+            # armeabi-v7a needs Python 3.11 (Chaquopy); relax the
+            # desktop requires-python floor for this job only.
+            sed -i 's/requires-python = ">=3.12,<3.16"/requires-python = ">=3.11,<3.16"/' pyproject.toml
+            pip install "briefcase==0.3.19"
+          else
+            pip install briefcase
+          fi
           briefcase create android
           AURORA_ANDROID_ABIS="${{ matrix.abis }}" python3 packaging/android_abi_splits.py
           briefcase build android
