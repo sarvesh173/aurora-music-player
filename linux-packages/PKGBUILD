@@ -6,12 +6,12 @@
 # sha256sums SKIP with the real checksum (`makepkg -g`).
 pkgname=aurora-music
 pkgver=21.1.0
-pkgrel=1
+pkgrel=2
 pkgdesc="Lightweight Material 3 music player with browse, equalizer, visualizer, agent CLI"
 arch=('any')
 url="https://github.com/sarvesh173/aurora-music-player"
 license=('MIT')
-depends=('python>=3.12' 'pyside6' 'qt6-multimedia' 'qt6-svg' 'python-mutagen' 'python-numpy'
+depends=('python>=3.12' 'pyside6' 'qt6-multimedia' 'qt6-svg' 'qt6-wayland' 'python-mutagen' 'python-numpy'
          'python-platformdirs' 'ffmpeg' 'yt-dlp')
 optdepends=('python-mpris_server: MPRIS media-key support (AUR)')
 source=("$pkgname-$pkgver.tar.gz::https://github.com/sarvesh173/aurora-music-player/archive/refs/tags/v$pkgver.tar.gz")
