@@ -16,7 +16,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        include:
+          - {os: ubuntu-latest, arch: x86_64, label: Linux-x86_64}
+          - {os: ubuntu-24.04-arm, arch: arm64, label: Linux-arm64}
+          - {os: windows-latest, arch: x64, label: Windows-x64}
+          - {os: windows-11-arm, arch: arm64, label: Windows-arm64}
+          - {os: macos-latest, arch: arm64, label: macOS-arm64}
+          - {os: macos-15-intel, arch: x86_64, label: macOS-Intel-x86_64}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -40,15 +46,13 @@ jobs:
         run: |
           set -e
           ls dist
-          if [ "$RUNNER_OS" = "Windows" ]; then
-            python -c "import shutil; shutil.make_archive('aurora-music-Windows','zip','dist')"
-            gh release upload "$TAG" aurora-music-Windows.zip --clobber
-          elif [ "$RUNNER_OS" = "macOS" ]; then
-            python -c "import shutil; shutil.make_archive('aurora-music-macOS','zip','dist')"
-            gh release upload "$TAG" aurora-music-macOS.zip --clobber
+          name="aurora-music-${{ matrix.label }}"
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            tar -czf "$name.tar.gz" -C dist .
+            gh release upload "$TAG" "$name.tar.gz" --clobber
           else
-            tar -czf aurora-music-Linux-x86_64.tar.gz -C dist .
-            gh release upload "$TAG" aurora-music-Linux-x86_64.tar.gz --clobber
+            python -c "import shutil,sys; shutil.make_archive(sys.argv[1],'zip','dist')" "$name"
+            gh release upload "$TAG" "$name.zip" --clobber
           fi
   linux-packages:
     runs-on: ubuntu-latest
@@ -123,24 +127,42 @@ jobs:
       - name: Upload to release
         run: gh release upload "$TAG" /tmp/aurora-appimage-build/*.AppImage --clobber
   android:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {python: "3.12", abis: "arm64-v8a,x86_64"}
+          - {python: "3.11", abis: "armeabi-v7a"}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: "3.12"}
+        with: {python-version: "${{ matrix.python }}"}
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: "17"}
       - name: Build Android APK
         run: |
           set -e
           pip install briefcase
-          briefcase create android && briefcase build android
-          apk="$(find build -name '*.apk' -print -quit)"
-          test -n "$apk"
-          cp "$apk" aurora-music-21.1.0.apk
-          ls -lh aurora-music-21.1.0.apk
+          briefcase create android
+          AURORA_ANDROID_ABIS="${{ matrix.abis }}" python3 packaging/android_abi_splits.py
+          briefcase build android
+          find build -name '*.apk' -print
+          # Per-ABI splits + universal; name each by ABI for the release.
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            f="$(find build -name "*$abi*.apk" -print -quit)"
+            if [ -n "$f" ]; then cp "$f" "aurora-music-21.1.0-$abi.apk"; fi
+          done
+          uni="$(find build -name '*universal*.apk' -print -quit)"
+          if [ -z "$uni" ]; then uni="$(find build -name '*.apk' -print -quit)"; fi
+          test -n "$uni"
+          if [ "${{ matrix.python }}" = "3.12" ]; then
+            cp "$uni" aurora-music-21.1.0-universal.apk
+            cp "$uni" aurora-music-21.1.0.apk
+          fi
+          ls -lh aurora-music-21.1.0*.apk
       - name: Upload to release
-        run: gh release upload "$TAG" aurora-music-21.1.0.apk --clobber
+        run: gh release upload "$TAG" aurora-music-21.1.0*.apk --clobber
   ios:
     runs-on: macos-latest
     steps:

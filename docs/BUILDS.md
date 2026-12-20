@@ -25,3 +25,12 @@ SHA-256:
 - Apple source `897442d414fed79a26520b3fc97d0c67b9938ba8aaca64570c320a802aad5448`
 
 Blockers: full Windows app exe, macOS/iOS binary and code-signing need Windows/macOS builders and developer accounts. GitHub workflow files need workflow permission to push.
+
+## Architectures
+
+| Platform | Builds |
+|---|---|
+| Android | arm64-v8a, x86_64, universal APK (Python 3.12); armeabi-v7a APK (Python 3.11, Chaquopy limit) |
+| Windows | x64, ARM64. 32-bit x86 is not supported by Qt 6 / PySide6. |
+| macOS | Apple Silicon arm64, Intel x86_64 (macOS 13 or newer) |
+| Linux | x86_64, arm64 (glibc 2.39 or newer for arm64), plus deb, RPM, Arch, Flatpak and AppImage packages |
