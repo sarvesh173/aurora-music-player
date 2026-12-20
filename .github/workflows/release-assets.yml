@@ -155,7 +155,7 @@ jobs:
         run: |
           set -e
           sudo apt-get update
-          sudo apt-get install -y libcairo2-dev libgirepository1.0-dev libgirepository-2.0-dev gir1.2-gtk-3.0 pkg-config python3-dev libdbus-1-dev libglib2.0-dev fuse libfuse2 || true
+          sudo apt-get install -y libcairo2-dev libgirepository1.0-dev libgirepository-2.0-dev gir1.2-gtk-3.0 pkg-config python3-dev libdbus-1-dev libglib2.0-dev libegl1 libgl1 libpulse0 libxcb-cursor0 libxkbcommon0 libxkbcommon-x11-0 fuse libfuse2t64 || sudo apt-get install -y libegl1 libgl1 libpulse0 libxcb-cursor0 libxkbcommon0
           pip install "pyinstaller==6.11.1" -r requirements/linux.txt
           wget -q -O /tmp/appimagetool https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage
           chmod +x /tmp/appimagetool
@@ -219,7 +219,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: "3.12"}
+        with: {python-version: "3.13"}
       - name: Build iOS app (unsigned)
         run: |
           set -e
