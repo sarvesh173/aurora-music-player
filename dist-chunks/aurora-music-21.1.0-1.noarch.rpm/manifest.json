@@ -1,0 +1,26 @@
+{
+  "file": "aurora-music-21.1.0-1.noarch.rpm",
+  "size": 186011,
+  "sha256": "b011c4ba5f98355183e0cc00031a314e99b1d252b89562de0fdd80a0cbb5b382",
+  "chunks": [
+    {
+      "part": "part-000",
+      "size": 65536,
+      "sha256": "ced2677409dc2196c545e86cfdba323de1ae46c6b3d9499a391d84075f6bcfd3",
+      "blob": "af34bd5fcf92ef0e7560adcc005dd6f798900132"
+    },
+    {
+      "part": "part-001",
+      "size": 65536,
+      "sha256": "7f9f6b0e4bffa13eac33f1ea2c2d791c60f74b75d1bc55fe07d080ea2dfb76b3",
+      "blob": "8a6a91891450f039895398f3fd65fcc01d29f9ba"
+    },
+    {
+      "part": "part-002",
+      "size": 54939,
+      "sha256": "42e8fdf0d200e99847bde841ae14fdf929a816c535d0566d12256d9797202b0c",
+      "blob": "a804e83c922675cbfe75a5cff19963ddefaea4da"
+    }
+  ],
+  "reassemble": "cat part-* > aurora-music-21.1.0-1.noarch.rpm  # verify sha256 above"
+}

@@ -1,0 +1,80 @@
+{
+  "file": "aurora-music-player-21.1.0.zip",
+  "size": 768690,
+  "sha256": "fd33aee258566e97bdca7f3b85dea432d17eb3d62dfd47ef9f5ad7476576e7ba",
+  "chunks": [
+    {
+      "part": "part-000",
+      "size": 65536,
+      "sha256": "e5f48e02a5d0fd32c0f63c8a721ff86c32d839511b2c6dbccb551cee865779a9",
+      "blob": "5bc84fbe7e85f9f031a02cc66db7c8be0ea2a5dc"
+    },
+    {
+      "part": "part-001",
+      "size": 65536,
+      "sha256": "0a13cc6ced05a97320c1eb0542b2bc6ac9b2091e75991192b6fd218ef33487fd",
+      "blob": "e31087e323b4da5d0ec619c1fed44f827c88b8e9"
+    },
+    {
+      "part": "part-002",
+      "size": 65536,
+      "sha256": "3c9ec0201e452464b1f3fb3f069401e0468370a856d09c85014d2dda66694181",
+      "blob": "d1a9efd44c15949da2ef688db832bfb98a92223a"
+    },
+    {
+      "part": "part-003",
+      "size": 65536,
+      "sha256": "5bd932ff3b007d75602853084cdbd3cd4306f4b485cb52be0fa4bdeba9b6e720",
+      "blob": "9c7010be0f089831ce054a7376da1aad0ad4c43b"
+    },
+    {
+      "part": "part-004",
+      "size": 65536,
+      "sha256": "503a47a386ef304862d2b00def66bcda2cac79c2a97b8d08315f6587420c3619",
+      "blob": "d934e587f0b1b71a80fdd98d14b6f973dd27658f"
+    },
+    {
+      "part": "part-005",
+      "size": 65536,
+      "sha256": "cc0a5064bea0e5cd6c372d22b4585ebe6057da83b8ffe3a5e14feb860edaa4c5",
+      "blob": "11d8e21e7b027efcbf796e3c23f3f0c5e167551b"
+    },
+    {
+      "part": "part-006",
+      "size": 65536,
+      "sha256": "047a105e6b4d6173910845b2ccab65820ea7c23c017bd123d6324763a064fe9c",
+      "blob": "007dc3bf782b05d12e75d09f63d882377f299d75"
+    },
+    {
+      "part": "part-007",
+      "size": 65536,
+      "sha256": "7ce12c1c65187eec4e2461643769752c4cbff4994324d9cbdc79c02bf44f0cf3",
+      "blob": "d5ab912a3260e82dc6533dce080be00b1a3479df"
+    },
+    {
+      "part": "part-008",
+      "size": 65536,
+      "sha256": "5d3264f841c3cf1c4f052bc663b9db80e05a88467632665031d1e25cf971e9a7",
+      "blob": "526cc878a482a568e63edc18d8def7e351242ede"
+    },
+    {
+      "part": "part-009",
+      "size": 65536,
+      "sha256": "3d10b6cb01c6fc7d1a4305d8b3a6b909b994b4cae783645e18b0de9147a41e9c",
+      "blob": "b1ee82bd9fc234be21311cf32b0313d17f2e7a10"
+    },
+    {
+      "part": "part-010",
+      "size": 65536,
+      "sha256": "3a87e445941f19e84867824600e4b413f779cd9226179025e6ef17cfca85c483",
+      "blob": "4f2936adfcc7c8c3e91694abad3f40cea612e95f"
+    },
+    {
+      "part": "part-011",
+      "size": 47794,
+      "sha256": "df244793071ad23770cc0851e1edd14b4ad66ac8d64ed3545afed6feb084e88b",
+      "blob": "366ae02552043d3a158491c543e12594672c4aa4"
+    }
+  ],
+  "reassemble": "cat part-* > aurora-music-player-21.1.0.zip  # verify sha256 above"
+}
