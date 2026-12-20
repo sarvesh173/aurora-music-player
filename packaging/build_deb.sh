@@ -81,7 +81,7 @@ Section: sound
 Priority: optional
 Architecture: $DEB_ARCH
 Installed-Size: $INSTALLED_SIZE
-Depends: libegl1, libgl1, libxcb-cursor0, libxkbcommon0, libfontconfig1, libdbus-1-3
+Depends: libegl1, libgl1, libpulse0, libxcb-cursor0, libxkbcommon0, libxkbcommon-x11-0, libfontconfig1, libdbus-1-3
 Recommends: ffmpeg, yt-dlp
 Maintainer: Aurora Project <aurora@localhost>
 Homepage: https://github.com/sarvesh173/aurora-music-player
