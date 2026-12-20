@@ -65,7 +65,7 @@ class DebTest(unittest.TestCase):
 class RpmArchTest(unittest.TestCase):
     def test_rpm_sources_files_and_deps(self):
         spec = read("linux-packages/aurora-music.spec")
-        for token in ("Source0:", "Source3:", "python3-pyside6-qtnetwork",
+        for token in ("Source0:", "Source3:", "python3-pyside6",
                       "python3-mutagen", "python3-numpy",
                       "/usr/share/applications/aurora-music.desktop",
                       "icon-512.png", "%build", "%changelog"):
@@ -76,7 +76,7 @@ class RpmArchTest(unittest.TestCase):
         self.assertNotIn("file:///opt", pkg)
         self.assertIn("archive/refs/tags/v$pkgver.tar.gz", pkg)
         self.assertIn("aurora-player/aurora_player.py", pkg)
-        for dep in ("python-pyside6", "python-mutagen", "python-numpy",
+        for dep in ("pyside6", "qt6-multimedia", "qt6-svg", "python-mutagen", "python-numpy",
                     "python-platformdirs", "ffmpeg", "yt-dlp"):
             self.assertIn(dep, pkg)
 

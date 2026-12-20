@@ -1,0 +1,3 @@
+[workspace]
+members = ["aurora-core", "aurora-mcp"]
+resolver = "2"

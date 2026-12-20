@@ -3,6 +3,6 @@
 PySide6>=6.5.0
 numpy>=1.24
 mutagen>=1.47.0
-yt-dlp>=2024.0.0
+yt-dlp[default,curl-cffi]>=2026.12.12
 platformdirs>=4.0
 # ffmpeg is a system/bundled binary: apt/dnf/pacman, brew, or winget.
