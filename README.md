@@ -1,79 +1,27 @@
-<p align="center">
-  <h1 align="center">Aurora Music Player v21.1.0</h1>
-  <p align="center">
-    <strong>The Native, Low-Latency Cross-Platform Audio Engine for Humans and Autonomous AI Agents.</strong><br>
-    Zero Electron. Zero Bloat. Hardware-Accelerated Qt6 & Pure Python.
-  </p>
-  <p align="center">
-    <a href="https://github.com/sarvesh173/aurora-music-player/releases"><img src="https://img.shields.io/badge/Release-v21.1.0-5E6AD2?style=for-the-badge&logo=github" alt="Release"></a>
-    <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.9+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python"></a>
-    <a href="https://www.qt.io/"><img src="https://img.shields.io/badge/UI-Qt6%20%2F%20PySide6-41CD52?style=for-the-badge&logo=qt&logoColor=white" alt="Qt6"></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-10B981?style=for-the-badge" alt="License"></a>
-    <img src="https://img.shields.io/badge/RAM-~120MB%20(Celeron%20Tested)-blueviolet?style=for-the-badge" alt="RAM">
-    <a href="AGENT.md"><img src="https://img.shields.io/badge/Agent_Ready-MCP_%2B_JSON_IPC-orange?style=for-the-badge&logo=probot" alt="Agent Ready"></a>
-  </p>
-</p>
+# Aurora Music Player
 
-<p align="center">
-  <img src="screenshots/02_library_animated_buttons.png" alt="Aurora Music Player v21 Overview" width="900" style="border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.1);">
-</p>
+A music player for Windows, macOS, Linux and Android, written in Python with Qt 6 (PySide6). It plays local files, searches online catalogues, and can be controlled from the command line or by other programs through an MCP server.
 
----
+[Download the latest release](https://github.com/sarvesh173/aurora-music-player/releases/latest) · [Install guide](INSTALL.md) · [Cross-platform notes](CROSS_PLATFORM.md)
 
-## 🌍 Cross-platform (v21.1)
+![Aurora Music Player](screenshots/02_library_animated_buttons.png)
 
-- **Desktop:** Linux (any distro — deb/RPM/Arch/AppImage/Flatpak), Windows, macOS — see [CROSS_PLATFORM.md](CROSS_PLATFORM.md)
-- **Mobile:** Android + iOS scaffold (BeeWare/Toga, shared `aurora_core`)
-- **Agents:** MCP server with 17 tools (`mcp/aurora_mcp.py`) + multi-modality agent (text/voice, image, audio), backward-compatible JSON IPC/CLI
+## Platforms
 
----
+- Windows, macOS and Linux desktop builds are on the releases page. Linux packages cover Debian/Ubuntu (.deb), Fedora (.rpm), Arch, Flatpak and AppImage.
+- Android is available as an APK on the releases page. It is a debug build and background playback is not finished yet.
+- iOS builds are unsigned and meant for testing with your own signing.
 
-## 🎯 What is Aurora?
+## How it is built
 
-Aurora Music Player is a **from-scratch, single-file Python application** (`aurora_player.py` — ~386 KB, ~6,500 lines) built with:
+- PySide6 for the interface, Qt Multimedia for playback
+- mutagen for tags and cover art
+- yt-dlp and ffmpeg for downloads
+- iTunes Search API for online search, no key required
+- MPRIS on Linux for media keys and `playerctl`
 
-- **PySide6 (Qt 6)** — native widgets, no Electron, no web runtime
-- **Qt Multimedia** — hardware-accelerated playback
-- **MPRIS (mpris_server)** — `playerctl` / media keys work out of the box
-- **mutagen** — MP3/FLAC/M4A tagging + embedded cover art
-- **yt-dlp + ffmpeg** — full-track downloads from YouTube
-- **iTunes Search API** — free, no-key, no-auth online search (Browse feature)
+The desktop app is one main file, `aurora-player/aurora_player.py`, with a shared core in `aurora_core/` that the mobile app and MCP server also use. Memory use is around 120-150 MB in normal use.
 
-**Design philosophy:** Lightweight (~120–150 MB RAM), Celeron-friendly, zero bloat, fully hackable. Every feature is in one readable file — fork it, extend it, learn from it.
-
----
-
-## 🥊 Why Aurora vs. Competitors?
-
-Most Linux audio setups force an impossible tradeoff: either a bloated 800 MB Electron wrapper that chokes budget hardware, or a barebones terminal script with no persistence, no search, and no GUI. Aurora bridges both worlds.
-
-### 1. Desktop GUI Comparison
-| Feature / Metric | **Aurora v21.0** ⚡ | **Amberol** | **Rhythmbox** | **Spotube** | **Cider / Electron Apps** |
-|:---|:---:|:---:|:---:|:---:|:---:|
-| **Memory Footprint** | **~120–150 MB** (Celeron-optimized) | ~80 MB | ~220 MB | ~450 MB | ~700 MB–1.2 GB |
-| **Integrated Downloader** | **Yes** (6-strategy YouTube bypass) | ❌ No | ❌ No | Requires API keys | ❌ No |
-| **Agent / CLI IPC** | **Full JSON IPC & CLI control** | ❌ No | ⚠️ MPRIS only | ❌ No | ❌ No |
-| **UI Framework** | **Native Qt6 (PySide6)** | GTK4 / Libadwaita | Legacy GTK3 | Flutter | Heavy Chromium / Node.js |
-| **Low-End Hardware Friendly** | **Yes** (Runs smooth on 2-core Celeron) | Yes | Moderate | Sluggish | Freezes / High CPU |
-| **Headless / Background Mode** | **Yes** (Daemon + CLI interface) | ❌ No | ⚠️ Partial | ❌ No | ❌ No |
-| **SoundCloud Beat Graph** | **Yes** (Monstercat-smoothed) | ❌ Simple Wave | ❌ No | ❌ No | ❌ No |
-| **Code Transparency** | **Single file (~386 KB)** | Compiled Rust/C | Complex C tree | Dart / Flutter bundle | Minified JS bundles |
-
-### 2. CLI / Terminal & Headless Comparison
-*Some developers ask: "Why not just use `ffplay` or `mpv` in the terminal?"*
-
-| Capability | **Aurora CLI & IPC** ⚡ | **`ffplay` / `ffmpeg`** | **`mpv`** | **`cmus`** | **`mopidy`** |
-|:---|:---:|:---:|:---:|:---:|:---:|
-| **Non-blocking Background Daemon** | **Yes** (Runs via `--daemon`) | ❌ Blocks shell | ⚠️ Requires `--idle` pipe | ❌ TUI screen | ⚠️ Systemd service |
-| **Machine-Readable JSON State** | **Yes** (`--status` returns JSON) | ❌ Raw stderr only | ⚠️ IPC socket scripting | ❌ Text output | ⚠️ HTTP/JSON-RPC |
-| **Stateful Persistent Queue** | **Yes** (Survives sessions) | ❌ None | ⚠️ Requires playlist file | Yes | Yes |
-| **Built-in Track Search & Download** | **Yes** (iTunes + 6-tier YouTube) | ❌ None | ❌ None (external ytdl) | ❌ None | ⚠️ Plugin required |
-| **ID3 Tag & Cover Art Embedder** | **Yes** (Embedded mutagen APIC) | ⚠️ Manual ffmpeg cmd | ❌ None | ❌ None | ❌ None |
-| **Instant Graphical Switch** | **Yes** (Same engine drives GUI) | ❌ Video window only | ⚠️ Simple OSD | ❌ TUI only | ⚠️ Web client only |
-
-> **Summary:** `ffmpeg`/`ffplay` is a transcoding framework, not a music player — it has no persistent library, drops frames on seek, and lacks search. `cmus` is a great TUI but cannot search or download. **Aurora is the only engine giving both autonomous agents and humans instant, seamless control.**
-
----
 
 ## 🤖 AI Agent & Automation Quick Reference (Semantic Index)
 
