@@ -36,11 +36,31 @@ jobs:
       - name: Install deps
         shell: bash
         run: |
-          python -m pip install --upgrade pip pyinstaller
+          python -m pip install --upgrade pip "pyinstaller==6.11.1"
           if [ "$RUNNER_OS" = "Linux" ]; then pip install -r requirements/linux.txt;
           elif [ "$RUNNER_OS" = "Windows" ]; then pip install -r requirements/windows.txt;
           else pip install -r requirements/macos.txt; fi
       - run: pyinstaller packaging/aurora.spec --noconfirm
+      - name: Smoke launch built artifact (offscreen)
+        shell: bash
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          set -e
+          export AURORA_CONFIG_DIR="$RUNNER_TEMP/aurora-smoke-config"
+          mkdir -p "$AURORA_CONFIG_DIR"
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            ./dist/aurora-music.exe --smoke-test
+          elif [ "$RUNNER_OS" = "macOS" ]; then
+            "./dist/Aurora Music.app/Contents/MacOS/aurora-music" --smoke-test || ./dist/aurora-music --smoke-test
+          else
+            ./dist/aurora-music --smoke-test
+          fi
+      - name: Ad-hoc sign macOS app (valid seal, not notarized)
+        if: runner.os == 'macOS'
+        run: |
+          codesign --force --deep --sign - "dist/Aurora Music.app"
+          codesign --verify --deep --strict "dist/Aurora Music.app"
       - name: Package and upload to release
         shell: bash
         run: |
@@ -58,6 +78,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Build bundled binary for .deb
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libcairo2-dev libgirepository1.0-dev gir1.2-gtk-3.0 pkg-config python3-dev libdbus-1-dev libglib2.0-dev libegl1
+          pip install "pyinstaller==6.11.1" -r requirements/linux.txt
+          pyinstaller packaging/aurora.spec --noconfirm
+          QT_QPA_PLATFORM=offscreen ./dist/aurora-music --smoke-test
       - name: Build deb, rpm, source and packaging archives
         run: |
           set -e
@@ -71,6 +100,10 @@ jobs:
           git archive --format=zip --prefix=aurora-music-player-21.1.0/ -o aurora-music-player-21.1.0.zip HEAD
           tar -czf aurora-music-21.1.0-linux-packaging.tar.gz linux-packages packaging requirements
           ls -lh packages/*.deb *.rpm *.tar.gz *.zip
+      - name: Smoke launch installed .deb (offscreen)
+        run: |
+          sudo apt-get update && sudo apt-get install -y ./packages/*.deb libegl1 || sudo apt-get install -y -f
+          QT_QPA_PLATFORM=offscreen AURORA_CONFIG_DIR="$RUNNER_TEMP/aurora-deb-config" timeout 60 aurora-music --smoke-test
       - name: Upload to release
         run: gh release upload "$TAG" packages/*.deb ./*.rpm aurora-music-player-21.1.0.tar.gz aurora-music-player-21.1.0.zip aurora-music-21.1.0-linux-packaging.tar.gz --clobber
   arch:
@@ -104,6 +137,10 @@ jobs:
           flatpak-builder --user --install-deps-from=flathub --force-clean --repo=flatpak-repo flatpak-build linux-packages/com.aurora.Music.json
           flatpak build-bundle flatpak-repo com.aurora.Music-21.1.0.flatpak com.aurora.Music
           ls -lh com.aurora.Music-21.1.0.flatpak
+      - name: Smoke launch Flatpak (offscreen)
+        run: |
+          flatpak install --user -y ./com.aurora.Music-21.1.0.flatpak || true
+          QT_QPA_PLATFORM=offscreen timeout 60 flatpak run --env=QT_QPA_PLATFORM=offscreen com.aurora.Music --smoke-test
       - name: Upload to release
         run: gh release upload "$TAG" com.aurora.Music-21.1.0.flatpak --clobber
   appimage:
@@ -119,11 +156,18 @@ jobs:
           set -e
           sudo apt-get update
           sudo apt-get install -y libcairo2-dev libgirepository1.0-dev libgirepository-2.0-dev gir1.2-gtk-3.0 pkg-config python3-dev libdbus-1-dev libglib2.0-dev fuse libfuse2 || true
-          pip install pyinstaller -r requirements/linux.txt
+          pip install "pyinstaller==6.11.1" -r requirements/linux.txt
           wget -q -O /tmp/appimagetool https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage
           chmod +x /tmp/appimagetool
           APPIMAGETOOL=/tmp/appimagetool bash linux-packages/build-appimage.sh
           ls -lh /tmp/aurora-appimage-build/*.AppImage
+      - name: Smoke launch AppImage (offscreen)
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          sudo apt-get install -y libegl1 || true
+          timeout 60 /tmp/aurora-appimage-build/*.AppImage --smoke-test
       - name: Upload to release
         run: gh release upload "$TAG" /tmp/aurora-appimage-build/*.AppImage --clobber
   android:
@@ -149,7 +193,7 @@ jobs:
             sed -i 's/requires-python = ">=3.12,<3.16"/requires-python = ">=3.11,<3.16"/' pyproject.toml
             pip install "briefcase==0.3.19"
           else
-            pip install briefcase
+            pip install "briefcase==0.3.19"
           fi
           briefcase create android
           AURORA_ANDROID_ABIS="${{ matrix.abis }}" python3 packaging/android_abi_splits.py
@@ -179,7 +223,7 @@ jobs:
       - name: Build iOS app (unsigned)
         run: |
           set -e
-          pip install briefcase
+          pip install "briefcase==0.3.19"
           briefcase create iOS && briefcase build iOS
           app="$(find build -name '*.app' -maxdepth 6 -print -quit)"
           test -n "$app"
