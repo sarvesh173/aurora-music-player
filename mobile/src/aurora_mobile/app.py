@@ -12,7 +12,10 @@ is claimed until a native decoder backend is registered.
 from __future__ import annotations
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+try:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+except Exception:
+    pass  # packaged app: aurora_core is already on sys.path
 
 from aurora_core.agent import handle_multimodal
 from aurora_core.library import scan_library, search_tracks
@@ -151,36 +154,52 @@ def main():
     class AuroraMobile(toga.App):
         def startup(self):
             self.player = MobilePlayer()
-            self.status = toga.Label("Aurora Mobile — library scan karo",
-                                     style=Pack(padding=8))
+            self.status = toga.Label("Aurora Music",
+                                     style=Pack(margin=8))
             self.query = toga.TextInput(placeholder="Song search / agent command",
-                                        style=Pack(flex=1, padding=8))
+                                        style=Pack(flex=1, margin=8))
             self.results = toga.MultilineTextInput(readonly=True,
-                                                   style=Pack(flex=1, padding=8))
+                                                   style=Pack(flex=1, margin=8))
             def show_state(state):
                 current = state["current"]["title"] if state["current"] else "-"
                 native = state["background_audio"]["native"]
                 self.status.text = (f"{state['status']}: {current} "
                                     f"(native background audio: {native})")
+            def safe(fn):
+                def wrapped(widget=None):
+                    try:
+                        return fn(widget)
+                    except Exception as exc:  # never crash the UI on a tap
+                        self.status.text = f"Error: {exc}"
+                        self.results.value = (
+                            "Something went wrong. Check storage permission "
+                            f"for music files, then try again.\n\n{exc}")
+                return wrapped
+            @safe
             def refresh(widget):
                 tracks = self.player.refresh()
                 self.status.text = f"{len(tracks)} tracks — {self.player.music_dir}"
                 self.results.value = "\n".join(
                     f"{t.artist} - {t.title}" if t.artist else t.title
-                    for t in tracks[:100])
+                    for t in tracks[:100]) or (
+                    "No music found. Add audio files to the Music or "
+                    "Downloads folder and scan again.")
+            @safe
             def search(widget):
-                found = self.player.search(self.query.value)
+                found = self.player.search(self.query.value or "")
                 self.results.value = "\n".join(t.title for t in found) or "No matches"
+            @safe
             def agent(widget):
-                result = self.player.agent(text=self.query.value)
+                result = self.player.agent(text=self.query.value or "")
                 self.results.value = str(result)
+            @safe
             def play_first(widget):
-                found = self.player.search(self.query.value)
+                found = self.player.search(self.query.value or "")
                 if found:
                     show_state(self.player.play_queue(found))
                 else:
                     self.results.value = "No matches"
-            box = toga.Box(style=Pack(direction=COLUMN, padding=8))
+            box = toga.Box(style=Pack(direction=COLUMN, margin=8))
             row = toga.Box(style=Pack(direction=ROW))
             row.add(self.query, toga.Button("Search", on_press=search),
                     toga.Button("Agent", on_press=agent))
@@ -188,13 +207,13 @@ def main():
             transport.add(
                 toga.Button("Play", on_press=play_first),
                 toga.Button("Pause/Resume",
-                            on_press=lambda w: show_state(self.player.toggle())),
+                            on_press=safe(lambda w: show_state(self.player.toggle()))),
                 toga.Button("Prev",
-                            on_press=lambda w: show_state(self.player.previous())),
+                            on_press=safe(lambda w: show_state(self.player.previous()))),
                 toga.Button("Next",
-                            on_press=lambda w: show_state(self.player.next())),
+                            on_press=safe(lambda w: show_state(self.player.next()))),
                 toga.Button("Stop",
-                            on_press=lambda w: show_state(self.player.stop())),
+                            on_press=safe(lambda w: show_state(self.player.stop()))),
             )
             box.add(self.status, row, transport,
                     toga.Button("Scan library", on_press=refresh), self.results)
