@@ -1,0 +1,56 @@
+name: Build (desktop matrix + tests)
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Unit + packaging tests (fail = red CI)
+        run: python -m unittest discover -s tests -v
+  linux-deb:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build .deb
+        run: bash linux-packages/build-debian.sh
+      - name: Verify .deb artifact exists and parses
+        run: |
+          deb="$(ls packages/aurora-music_*_all.deb 2>/dev/null | head -1)"
+          test -n "$deb" || { echo "ERROR: no .deb produced"; exit 1; }
+          dpkg-deb -I "$deb"
+          dpkg-deb -c "$deb" | grep -q "usr/bin/aurora-music"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aurora-music-deb
+          path: packages/*.deb
+          if-no-files-found: error
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Install deps (per-OS requirements)
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip pyinstaller
+          if [ "$RUNNER_OS" = "Linux" ]; then pip install -r requirements/linux.txt;
+          elif [ "$RUNNER_OS" = "Windows" ]; then pip install -r requirements/windows.txt;
+          else pip install -r requirements/macos.txt; fi
+      - run: pyinstaller packaging/aurora.spec --noconfirm
+      - name: Verify artifact exists (green-with-no-artifact is a failure)
+        shell: bash
+        run: |
+          test -n "$(find dist -type f -print -quit)" || { echo "ERROR: dist/ empty"; exit 1; }
+          find dist -maxdepth 2 | head -50
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aurora-music-${{ runner.os }}
+          path: dist/
+          if-no-files-found: error
