@@ -81,11 +81,13 @@ jobs:
           set -e
           useradd -m builder
           cp linux-packages/PKGBUILD /tmp/PKGBUILD
-          chown -R builder:builder "$GITHUB_WORKSPACE" /tmp/PKGBUILD
+          chown builder:builder /tmp/PKGBUILD && chmod -R a+rX "$GITHUB_WORKSPACE"
           su builder -c "cd /tmp && makepkg -df --noconfirm"
           ls -lh /tmp/*.pkg.tar.zst
       - name: Upload to release
-        run: gh release upload "$TAG" /tmp/*.pkg.tar.zst --clobber
+        env:
+          GH_REPO: sarvesh173/aurora-music-player
+        run: cd /tmp && gh release upload "$TAG" /tmp/*.pkg.tar.zst --clobber
   flatpak:
     runs-on: ubuntu-latest
     steps:
